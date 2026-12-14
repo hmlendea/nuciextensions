@@ -181,10 +181,12 @@ This project uses the following GitHub Actions workflows:
 
 | Workflow | Purpose | Trigger |
 |----------|---------|---------|
-| [dotnet.yml](.github/workflows/dotnet.yml) | Build, test, and verify 100% coverage | Push/PR to `master` |
+| [dotnet.yml](.github/workflows/dotnet.yml) | Restore, build, and test | Push/PR to `master` |
+| [github-release.yml](.github/workflows/github-release.yml) | Create the NuGet package, calculate its SHA256 checksum, and upload it with the checksum to the GitHub Release | Release published |
+| [nuget-release.yml](.github/workflows/nuget-release.yml) | Create and publish the NuGet package to NuGet.org via OIDC login | Release published |
 | [security.yml](.github/workflows/security.yml) | Vulnerable package scan + CodeQL analysis | Push/PR to `master`, weekly schedule |
 
-Both workflows run on `ubuntu-latest` with .NET 10.0.
+All workflows run on `ubuntu-latest` with .NET 10.0.
 
 ## 🗂️ Project Structure
 
