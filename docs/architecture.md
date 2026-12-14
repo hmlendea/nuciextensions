@@ -385,10 +385,19 @@ NuciExtensions.sln
 │   ├── NuciExtensions.csproj
 │   ├── *.cs (10 extension classes)
 │   └── bin/obj/ (build artifacts)
-└── NuciExtensions.UnitTests/
-    ├── NuciExtensions.UnitTests.csproj
-    ├── *Tests.cs (10 test classes)
-    ├── Helpers/
+├── NuciExtensions.UnitTests/
+│   ├── NuciExtensions.UnitTests.csproj
+│   ├── *Tests.cs (10 test classes)
+│   ├── Helpers/
+│   └── bin/obj/
+├── NuciExtensions.IntegrationTests/
+│   ├── NuciExtensions.IntegrationTests.csproj
+│   ├── *Tests.cs (8 integration fixtures)
+│   ├── Helpers/
+│   └── bin/obj/
+└── NuciExtensions.ArchitectureTests/
+    ├── NuciExtensions.ArchitectureTests.csproj
+    ├── *Tests.cs
     └── bin/obj/
 ```
 

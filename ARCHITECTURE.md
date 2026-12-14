@@ -378,11 +378,29 @@ Execute the principal automated verification with:
 dotnet test NuciExtensions.sln --nologo --collect:"XPlat Code Coverage" --results-directory /tmp/coverage
 ```
 
-This command runs all 118 unit tests and produces a Cobertura coverage report. **Expected results:**
+This command runs all unit tests and produces a Cobertura coverage report. **Expected results:**
 
-- **All tests pass** (118/118)
+- **All tests pass**
 - **100% line coverage** on extension classes (293 lines)
 - **100% branch coverage** (108 branches)
+
+### Integration Tests
+
+In addition to the method-level unit tests, the `NuciExtensions.IntegrationTests` project exercises
+end-to-end scenarios that **combine several extensions** and verify the behaviour a consumer observes
+when methods are chained. Integration fixtures cover:
+
+- Chained string transformations (diacritics, punctuation, case, truncation, repeat, reverse)
+- The casing family producing identical results across several cultures (`tr-TR`, `az-AZ`, `lt-LT`, `de-DE`, `en-US`, `ro-RO`)
+- JSON round-trips of objects, dictionaries and collections, followed by duplicate detection, shuffling, popping and sampling
+- `DateTime` ↔ UNIX timestamp round-trips across representative instants
+- Collection pipelines (shuffle, pop, random sampling, single-pass traversal, concurrent sampling)
+- PATH resolution using portable temporary directories
+- Enumeration display-name resolution and its fallback chain
+- Structural inequality across reference, value and nullable operands
+
+Integration tests are host-, OS-, locale- and machine-agnostic: they rely on portable temporary
+directories, deterministic seeded randomness and culture scopes that restore process state.
 
 ## ⚠️ Design Constraints
 
