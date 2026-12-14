@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="NuciExtensions\NuciExtensions.csproj" />
   <Project Path="NuciExtensions.ArchitectureTests\NuciExtensions.ArchitectureTests.csproj" />
+  <Project Path="NuciExtensions.IntegrationTests\NuciExtensions.IntegrationTests.csproj" />
   <Project Path="NuciExtensions.UnitTests\NuciExtensions.UnitTests.csproj" />
 </Solution>

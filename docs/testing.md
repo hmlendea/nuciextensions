@@ -20,7 +20,46 @@ NuciExtensions.UnitTests/
 │   ├── DummyDisplayEnum.cs
 │   └── DummyTestObject.cs
 └── NuciExtensions.UnitTests.csproj
+
+NuciExtensions.IntegrationTests/
+├── CasingCultureIntegrationTests.cs
+├── CollectionPipelineIntegrationTests.cs
+├── EnumDisplayIntegrationTests.cs
+├── FileResolutionIntegrationTests.cs
+├── ObjectEqualityIntegrationTests.cs
+├── SerialisationIntegrationTests.cs
+├── StringTransformationTests.cs
+├── UnixTimeIntegrationTests.cs
+├── Helpers/
+│   ├── CultureScope.cs
+│   ├── DummyDisplayEnum.cs
+│   ├── DummyTestObject.cs
+│   ├── TrackingEnumerable.cs
+│   └── UnboundedReadOnlyList.cs
+└── NuciExtensions.IntegrationTests.csproj
 ```
+
+## 🔗 Integration Tests
+
+Integration tests live in the dedicated `NuciExtensions.IntegrationTests` project and use
+NUnit with FluentAssertions. Unlike unit tests, which isolate a single method, integration tests
+exercise **end-to-end scenarios that combine several extensions**, verifying the behaviour a
+consumer observes when methods are chained.
+
+| Fixture | Scenario Focus |
+|---------|----------------|
+| `StringTransformationTests` | Chained text transforms (diacritics, punctuation, case, truncation, repeat, reverse) |
+| `CasingCultureIntegrationTests` | Casing family identical across `tr-TR`, `az-AZ`, `lt-LT`, `de-DE`, `en-US`, `ro-RO` |
+| `SerialisationIntegrationTests` | Object/dictionary/collection JSON round-trips, then duplicate, shuffle, pop and sample |
+| `UnixTimeIntegrationTests` | DateTime ↔ UNIX timestamp round-trips across representative instants |
+| `CollectionPipelineIntegrationTests` | Shuffle, pop, random sampling, duplicate detection and single-pass traversal |
+| `FileResolutionIntegrationTests` | PATH resolution across portable temporary directories |
+| `EnumDisplayIntegrationTests` | Display-name resolution and its fallback chain |
+| `ObjectEqualityIntegrationTests` | Structural inequality across reference, value and nullable operands |
+
+Integration tests are host-, OS-, locale- and machine-agnostic: they use portable temporary
+directories, deterministic seeded randomness, and a culture scope that restores process state.
+
 
 ## 📋 Test Conventions
 
