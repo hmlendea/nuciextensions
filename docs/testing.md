@@ -18,6 +18,7 @@ NuciExtensions.UnitTests/
 ├── StringExtensionsTests.cs
 ├── Helpers/
 │   ├── DummyDisplayEnum.cs
+│   ├── DummyNullableTestObject.cs
 │   └── DummyTestObject.cs
 └── NuciExtensions.UnitTests.csproj
 
@@ -106,7 +107,7 @@ Assert.That(collection, Has.Count.EqualTo(expected));
 |--------|--------|---------|
 | Line Coverage | 100% | 100% (293/293 lines) |
 | Branch Coverage | 100% | 100% (108/108 branches) |
-| Test Count | — | 118 tests |
+| Test Count | — | 1089 tests |
 
 ### Coverage Verification
 

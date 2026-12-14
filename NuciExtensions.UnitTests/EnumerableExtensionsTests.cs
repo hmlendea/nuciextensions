@@ -522,5 +522,168 @@ namespace NuciExtensions.UnitTests
 
             Assert.That(violations, Is.Empty, string.Join(Environment.NewLine, violations));
         }
+
+        [Test]
+        public void GivenADuplicateSequence_WhenGettingTheDuplicates_ThenTheSequenceIsEnumeratedOnce()
+        {
+            TrackingEnumerable<string> collection = new(["a", "b", "a", "b"]);
+
+            _ = collection.GetDuplicates().ToArray();
+
+            Assert.That(collection.EnumerationCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenADuplicateSequence_WhenGettingTheDuplicatesLazily_ThenNothingIsEnumeratedUntilIteration()
+        {
+            TrackingEnumerable<string> collection = new(["a", "b", "a"]);
+
+            IEnumerable<string> duplicates = collection.GetDuplicates();
+
+            Assert.That(collection.EnumerationCount, Is.Zero);
+            _ = duplicates.ToArray();
+            Assert.That(collection.EnumerationCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenADuplicateSequence_WhenGettingTheDuplicates_ThenTheFirstOccurrenceOrderIsPreserved()
+        {
+            IEnumerable<string> collection = ["b", "a", "c", "b", "a", "b", "c"];
+
+            Assert.That(collection.GetDuplicates(), Is.EqualTo(["b", "a", "c"]));
+        }
+
+        [Test]
+        public void GivenASequenceWithNullDuplicates_WhenGettingTheDuplicates_ThenNullIsYieldedOnce()
+        {
+            IEnumerable<string?> collection = ["a", null, "a", null];
+
+            Assert.That(collection.GetDuplicates(), Is.EqualTo(new string?[] { "a", null }));
+        }
+
+        [Test]
+        public void GivenASequenceOfIntegers_WhenGettingTheDuplicates_ThenTheDuplicatesAreReturned()
+        {
+            IEnumerable<int> collection = [4, 8, 4, 16, 8, 8];
+
+            Assert.That(collection.GetDuplicates(), Is.EqualTo([4, 8]));
+        }
+
+        [Test]
+        public void GivenASequenceWhereEveryElementIsDuplicated_WhenGettingTheDuplicates_ThenEachValueIsYieldedOnce()
+        {
+            IEnumerable<int> collection = [4, 4, 4, 4];
+
+            Assert.That(collection.GetDuplicates(), Is.EqualTo([4]));
+        }
+
+        [Test]
+        public void GivenASingleUseSequenceWithDuplicates_WhenGettingTheDuplicates_ThenTheSequenceIsNotReread()
+        {
+            SingleUseEnumerable<string> collection = new(["a", "a", "b"]);
+
+            Assert.That(collection.GetDuplicates(), Is.EqualTo(["a"]));
+        }
+
+        [Test]
+        public void GivenAUnicodeDuplicatedSequence_WhenGettingTheDuplicates_ThenTheDuplicatesAreReturned()
+        {
+            IEnumerable<string> collection = ["café", "🦮", "café", "🦮", "naïve"];
+
+            Assert.That(collection.GetDuplicates(), Is.EqualTo(["café", "🦮"]));
+        }
+
+        [Test]
+        public void GivenASequenceWithALargeNumberOfDuplicates_WhenGettingTheDuplicates_ThenEveryDuplicateIsYieldedOnce()
+        {
+            List<int> collection = [.. Enumerable.Range(0, 256), .. Enumerable.Range(0, 256)];
+
+            int[] duplicates = [.. collection.GetDuplicates()];
+
+            Assert.That(duplicates, Is.EqualTo(Enumerable.Range(0, 256)));
+        }
+
+        [Test]
+        public void GivenAnIndexableSequence_WhenDrawingManySamples_ThenEveryIndexIsEventuallySelected()
+        {
+            TrackingReadOnlyList<string> collection = new(GameCollection);
+            HashSet<string> observed = [];
+            Random random = new(613);
+
+            for (int iteration = 0; iteration < 200; iteration++)
+            {
+                observed.Add(collection.GetRandomElement(random));
+            }
+
+            Assert.That(observed, Is.EquivalentTo(GameCollection));
+        }
+
+        [Test]
+        public void GivenASeededRandom_WhenDrawingFromASingleElementSequence_ThenTheOnlyElementIsReturned()
+        {
+            Random random = new(2024);
+
+            for (int iteration = 0; iteration < 20; iteration++)
+            {
+                Assert.That(new SingleUseEnumerable<string>(["Minecraft"]).GetRandomElement(random), Is.EqualTo("Minecraft"));
+            }
+        }
+
+        [Test]
+        public void GivenALargeIndexableSequence_WhenDrawingManySamples_ThenEverySampleIsInRange()
+        {
+            UnboundedReadOnlyList<int> collection = new(int.MaxValue, index => index);
+            Random random = new(613);
+
+            for (int iteration = 0; iteration < 100; iteration++)
+            {
+                Assert.That(collection.GetRandomElement(random), Is.InRange(0, int.MaxValue - 1));
+            }
+        }
+
+        [Test]
+        public void GivenASingleUseSequence_WhenDrawingTwice_ThenEachDrawUsesItsOwnEnumerator()
+        {
+            SingleUseEnumerable<string> first = new(GameCollection);
+            SingleUseEnumerable<string> second = new(GameCollection);
+
+            Assert.That(GameCollection, Does.Contain(first.GetRandomElement(new Random(613))));
+            Assert.That(GameCollection, Does.Contain(second.GetRandomElement(new Random(613))));
+        }
+
+        [Test]
+        public void GivenATrackedSequence_WhenDrawingASample_ThenItIsEnumeratedExactlyOnceAndDisposed()
+        {
+            TrackingEnumerable<string> collection = new(GameCollection);
+
+            string element = collection.GetRandomElement(new Random(613));
+
+            Assert.That(GameCollection, Does.Contain(element));
+            Assert.That(collection.EnumerationCount, Is.EqualTo(1));
+            Assert.That(collection.DisposeCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenAnEmptyTrackedSequence_WhenDrawingASample_ThenTheExceptionDoesNotLeakTheEnumerator()
+        {
+            TrackingEnumerable<string> collection = new([]);
+
+            Assert.That(
+                () => collection.GetRandomElement(new Random(613)),
+                Throws.TypeOf<InvalidOperationException>());
+
+            Assert.That(collection.DisposeCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenTheSameSeedOnTwoIndexableSequences_WhenDrawing_ThenTheResultsAreEqual()
+        {
+            TrackingReadOnlyList<string> first = new(GameCollection);
+            TrackingReadOnlyList<string> second = new(GameCollection);
+
+            Assert.That(
+                first.GetRandomElement(new Random(613)),
+                Is.EqualTo(second.GetRandomElement(new Random(613))));
+        }
     }
 }

@@ -208,5 +208,132 @@ namespace NuciExtensions.UnitTests
             => Assert.That(
                 () => DateTimeExtensions.FromUnixTime("   "),
                 Throws.TypeOf<ArgumentException>());
+
+        [Test]
+        public void GivenAnIncrementingUnixTime_WhenConverting_ThenTheDatesAreStrictlyIncreasing()
+        {
+            DateTime previous = DateTimeExtensions.FromUnixTime(0.0);
+
+            for (double seconds = 0.25; seconds <= 2.0; seconds += 0.25)
+            {
+                DateTime current = DateTimeExtensions.FromUnixTime(seconds);
+
+                Assert.That(current, Is.GreaterThan(previous));
+                previous = current;
+            }
+        }
+
+        [Test]
+        public void GivenDatesAcrossTheEpochBoundary_WhenGettingTheElapsedTime_ThenTheOrderingIsPreserved()
+        {
+            TimeSpan zero = DateTimeExtensions.GetElapsedUnixTime(new(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+            TimeSpan oneHour = DateTimeExtensions.GetElapsedUnixTime(new(1970, 1, 1, 1, 0, 0, DateTimeKind.Utc));
+            TimeSpan oneDay = DateTimeExtensions.GetElapsedUnixTime(new(1970, 1, 2, 0, 0, 0, DateTimeKind.Utc));
+
+            Assert.That(zero, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(oneHour, Is.GreaterThan(zero));
+            Assert.That(oneDay, Is.GreaterThan(oneHour));
+            Assert.That(oneDay, Is.EqualTo(TimeSpan.FromDays(1)));
+        }
+
+        [Test]
+        public void GivenTheSameInstantWithDifferentKinds_WhenGettingTheElapsedTime_ThenTheResultIsUnaffectedByTheKind()
+        {
+            TimeSpan fromUtc = DateTimeExtensions.GetElapsedUnixTime(
+                new(2021, 6, 15, 13, 30, 45, DateTimeKind.Utc));
+
+            TimeSpan fromUnspecified = DateTimeExtensions.GetElapsedUnixTime(
+                new(2021, 6, 15, 13, 30, 45, DateTimeKind.Unspecified));
+
+            TimeSpan fromLocal = DateTimeExtensions.GetElapsedUnixTime(
+                new(2021, 6, 15, 13, 30, 45, DateTimeKind.Local));
+
+            Assert.That(fromUnspecified, Is.EqualTo(fromUtc));
+            Assert.That(fromLocal, Is.EqualTo(fromUtc));
+        }
+
+        [Test]
+        public void GivenADateOneMillisecondBeforeTheEpoch_WhenGettingTheElapsedTime_ThenAnArgumentOutOfRangeExceptionIsThrown()
+            => Assert.That(
+                () => DateTimeExtensions.GetElapsedUnixTime(new(1969, 12, 31, 23, 59, 59, DateTimeKind.Utc)),
+                Throws.TypeOf<ArgumentOutOfRangeException>());
+
+        [TestCase(1970, 1, 1, 0, 0, 0, 0)]
+        [TestCase(1970, 1, 1, 0, 0, 0, 1)]
+        [TestCase(1970, 1, 1, 0, 0, 0, 999)]
+        [TestCase(2021, 6, 15, 13, 30, 45, 0)]
+        public void GivenADateAndItsUnixTime_WhenRoundTripping_ThenTheOriginalInstantIsRecovered(
+            int year, int month, int day, int hour, int minute, int second, int millisecond)
+        {
+            DateTime original = new(year, month, day, hour, minute, second, millisecond, DateTimeKind.Utc);
+
+            TimeSpan elapsed = DateTimeExtensions.GetElapsedUnixTime(original);
+            DateTime recovered = DateTimeExtensions.FromUnixTime(elapsed.TotalSeconds);
+
+            Assert.That(recovered, Is.EqualTo(original));
+        }
+
+        [Test]
+        public void GivenTheMaximumUnixTime_WhenConverting_ThenTheLastRepresentableInstantIsReturned()
+            => Assert.That(
+                DateTimeExtensions.FromUnixTime(253402300799.0),
+                Is.EqualTo(new DateTime(9999, 12, 31, 23, 59, 59, DateTimeKind.Utc)));
+
+        [Test]
+        public void GivenANegativeZeroUnixTime_WhenConverting_ThenTheEpochIsReturned()
+            => Assert.That(
+                DateTimeExtensions.FromUnixTime(-0.0),
+                Is.EqualTo(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
+
+        [Test]
+        public void GivenANegativeZeroUnixTimeString_WhenConverting_ThenTheEpochIsReturned()
+            => Assert.That(
+                DateTimeExtensions.FromUnixTime("-0"),
+                Is.EqualTo(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
+
+        [Test]
+        public void GivenAGroupSeparatorUnixTimeString_WhenConverting_ThenAnArgumentExceptionIsThrown()
+            => Assert.That(
+                () => DateTimeExtensions.FromUnixTime("1,000"),
+                Throws.TypeOf<ArgumentException>());
+
+        [Test]
+        public void GivenAHexadecimalUnixTimeString_WhenConverting_ThenAnArgumentExceptionIsThrown()
+            => Assert.That(
+                () => DateTimeExtensions.FromUnixTime("0x613"),
+                Throws.TypeOf<ArgumentException>());
+
+        [Test]
+        public void GivenAnArabicDigitUnixTimeString_WhenConverting_ThenAnArgumentExceptionIsThrown()
+            => Assert.That(
+                () => DateTimeExtensions.FromUnixTime("\u0661\u0662\u0663"),
+                Throws.TypeOf<ArgumentException>());
+
+        [Test]
+        public void GivenANegativeUnixTime_WhenConvertingFromTheNumber_ThenTheExceptionNamesTheUnixTimeParameter()
+        {
+            ArgumentOutOfRangeException? exception = Assert.Throws<ArgumentOutOfRangeException>(
+                () => DateTimeExtensions.FromUnixTime(-1.0));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("unixTime"));
+        }
+
+        [Test]
+        public void GivenADateBeforeTheEpoch_WhenGettingTheElapsedTime_ThenTheExceptionNamesTheTimeParameter()
+        {
+            ArgumentOutOfRangeException? exception = Assert.Throws<ArgumentOutOfRangeException>(
+                () => DateTimeExtensions.GetElapsedUnixTime(new(1917, 3, 8)));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("time"));
+        }
+
+        [Test]
+        public void GivenANullUnixTimeString_WhenConverting_ThenTheExceptionNamesTheUnixTimestampParameter()
+        {
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>(
+                () => DateTimeExtensions.FromUnixTime((string)null!));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("unixTimestamp"));
+        }
     }
 }

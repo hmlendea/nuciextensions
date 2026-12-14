@@ -161,5 +161,122 @@ namespace NuciExtensions.UnitTests
         {
             Assert.That(dictionary.ContainsKey(key));
             Assert.That(dictionary[key], Is.EqualTo(value));
-        }    }
+        }
+
+        [Test]
+        public void GivenACaseInsensitiveComparer_WhenAddingOrUpdatingWithADifferentCasing_ThenTheSingleEntryIsUpdated()
+        {
+            Dictionary<string, string> dictionary = new(StringComparer.OrdinalIgnoreCase)
+            {
+                { "Minecraft", "Terraria" },
+            };
+
+            dictionary.AddOrUpdate("MINECRAFT", "Hades");
+
+            Assert.That(dictionary, Has.Count.EqualTo(1));
+            Assert.That(dictionary.TryGetValue("minecraft"), Is.EqualTo("Hades"));
+        }
+
+        [Test]
+        public void GivenACaseInsensitiveComparer_WhenGettingAValueWithADifferentCasing_ThenTheValueIsReturned()
+        {
+            Dictionary<string, string> dictionary = new(StringComparer.OrdinalIgnoreCase)
+            {
+                { "Minecraft", "Terraria" },
+            };
+
+            Assert.That(dictionary.TryGetValue("MINECRAFT"), Is.EqualTo("Terraria"));
+        }
+
+        [Test]
+        public void GivenACaseSensitiveComparer_WhenGettingAValueWithADifferentCasing_ThenTheDefaultIsReturned()
+        {
+            Dictionary<string, string> dictionary = new(StringComparer.Ordinal)
+            {
+                { "Minecraft", "Terraria" },
+            };
+
+            Assert.That(dictionary.TryGetValue("MINECRAFT"), Is.Null);
+        }
+
+        [Test]
+        public void GivenAValueTypeDictionary_WhenGettingAMissingValue_ThenTheTypeDefaultIsReturned()
+        {
+            Dictionary<string, int> dictionary = [];
+
+            Assert.That(dictionary.TryGetValue("Minecraft"), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void GivenAValueTypeDictionary_WhenGettingAnExistingValue_ThenTheValueIsReturned()
+        {
+            Dictionary<string, int> dictionary = new() { { "Minecraft", 613 } };
+
+            Assert.That(dictionary.TryGetValue("Minecraft"), Is.EqualTo(613));
+        }
+
+        [Test]
+        public void GivenANullStoredValue_WhenGettingAValue_ThenNullIsReturned()
+        {
+            Dictionary<string, string?> dictionary = new() { { "Minecraft", null } };
+
+            Assert.That(dictionary.TryGetValue("Minecraft"), Is.Null);
+        }
+
+        [Test]
+        public void GivenAnExistingKey_WhenAddingOrUpdatingWithANullValue_ThenTheValueBecomesNull()
+        {
+            Dictionary<string, string?> dictionary = new() { { "Minecraft", "Terraria" } };
+
+            dictionary.AddOrUpdate("Minecraft", null);
+
+            Assert.That(dictionary["Minecraft"], Is.Null);
+        }
+
+        [Test]
+        public void GivenAMissingKey_WhenAddingOrUpdatingWithANullValue_ThenThePairIsAddedWithANullValue()
+        {
+            Dictionary<string, string?> dictionary = [];
+
+            dictionary.AddOrUpdate("Minecraft", null);
+
+            Assert.That(dictionary.ContainsKey("Minecraft"));
+            Assert.That(dictionary["Minecraft"], Is.Null);
+        }
+
+        [Test]
+        public void GivenANullDictionary_WhenGettingAValue_ThenTheExceptionNamesTheSourceParameter()
+        {
+            IDictionary<string, string>? dictionary = null;
+
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>(
+                () => dictionary!.TryGetValue("Minecraft"));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("source"));
+        }
+
+        [Test]
+        public void GivenANullKey_WhenGettingAValue_ThenTheExceptionNamesTheKeyParameter()
+        {
+            Dictionary<string, string> dictionary = [];
+            string? key = null;
+
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>(
+                () => dictionary.TryGetValue(key!));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("key"));
+        }
+
+        [Test]
+        public void GivenANullKey_WhenAddingOrUpdating_ThenTheExceptionNamesTheKeyParameter()
+        {
+            Dictionary<string, string> dictionary = [];
+            string? key = null;
+
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>(
+                () => dictionary.AddOrUpdate(key!, "Minecraft"));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("key"));
+        }
+    }
 }

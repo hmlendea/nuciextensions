@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using NUnit.Framework;
+
+using NuciExtensions.UnitTests.Helpers;
 
 namespace NuciExtensions.UnitTests
 {
@@ -87,6 +90,43 @@ namespace NuciExtensions.UnitTests
             yield return new TestCaseData(new[] { "a" }, false).SetName("SingleElement");
             yield return new TestCaseData(new[] { "a", "b" }, false).SetName("TwoElements");
             yield return new TestCaseData(new[] { "unicode café" }, false).SetName("UnicodeElement");
+        }
+
+        [Test]
+        public void GivenALargeTrackedCollection_WhenCheckingWhetherItIsEmpty_ThenTheSequenceIsShortCircuited()
+        {
+            TrackingEnumerable<int> collection = new([.. Enumerable.Range(0, 4096)]);
+
+            Assert.That(EnumerableExt.IsEmpty(collection), Is.False);
+            Assert.That(collection.YieldCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenALargeTrackedCollection_WhenCheckingWhetherItIsNullOrEmpty_ThenTheSequenceIsShortCircuited()
+        {
+            TrackingEnumerable<int> collection = new([.. Enumerable.Range(0, 4096)]);
+
+            Assert.That(EnumerableExt.IsNullOrEmpty(collection), Is.False);
+            Assert.That(collection.YieldCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenATrackedCollection_WhenCheckingWhetherItIsEmpty_ThenTheEnumeratorIsDisposed()
+        {
+            TrackingEnumerable<int> collection = new([4, 8, 16]);
+
+            EnumerableExt.IsEmpty(collection);
+
+            Assert.That(collection.DisposeCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenALargeTrackedCollection_WhenCheckingWhetherItIsEmptyWithTheExtension_ThenTheSequenceIsShortCircuited()
+        {
+            TrackingEnumerable<int> collection = new([.. Enumerable.Range(0, 4096)]);
+
+            Assert.That(collection.IsEmpty(), Is.False);
+            Assert.That(collection.YieldCount, Is.EqualTo(1));
         }
     }
 }
