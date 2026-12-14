@@ -15,7 +15,7 @@ Welcome to the comprehensive documentation for **NuciExtensions**, a .NET NuGet 
 
 ## 🎯 Quick Overview
 
-NuciExtensions provides **118 unit tests** with **100% line and branch coverage** across **10 extension classes**:
+NuciExtensions provides **1089 unit tests** with **100% line and branch coverage** across **10 extension classes**:
 
 | Extension Class | Domain | Methods |
 |-----------------|--------|---------|

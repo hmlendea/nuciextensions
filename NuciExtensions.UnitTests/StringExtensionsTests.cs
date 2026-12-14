@@ -1365,5 +1365,365 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenAnEmptyStringAndANegativeMaximumLength_WhenTruncating_ThenTheEmptyStringIsReturned()
             => Assert.That(string.Empty.Truncate(-4), Is.Empty);
+
+        [Test]
+        public void GivenAStringWithCombiningMarks_WhenInvertingTheCase_ThenTheMarkLengthIsPreserved()
+        {
+            string text = "e\u0301"; // 'e' with a combining acute accent
+
+            string? result = text.InvertCase();
+
+            Assert.That(result, Has.Length.EqualTo(text.Length));
+            Assert.That(result![1], Is.EqualTo('\u0301'));
+        }
+
+        [Test]
+        public void GivenAString_WhenReversingAnEvenLengthString_ThenTheCharactersAreFlipped()
+            => Assert.That("abcd".Reverse(), Is.EqualTo("dcba"));
+
+        [Test]
+        public void GivenAString_WhenReversingAnOddLengthString_ThenTheMiddleCharacterIsUnchanged()
+            => Assert.That("abcde".Reverse(), Is.EqualTo("edcba"));
+
+        [Test]
+        public void GivenASingleCharacterString_WhenReversing_ThenTheSameStringIsReturned()
+            => Assert.That("a".Reverse(), Is.EqualTo("a"));
+
+        [Test]
+        public void GivenAStringWithMultipleCombiningMarks_WhenReversing_ThenTheLengthIsPreserved()
+        {
+            string text = "a\u0301\u0328";
+
+            string result = text.Reverse();
+
+            Assert.That(result, Has.Length.EqualTo(text.Length));
+            Assert.That(result.Reverse(), Is.EqualTo(text));
+        }
+
+        [Test]
+        public void GivenASurrogatePairAtTheStart_WhenReversing_ThenThePairIsPlacedAtTheEnd()
+        {
+            string text = "🦮abc";
+
+            Assert.That(text.Reverse(), Is.EqualTo("cba🦮"));
+        }
+
+        [Test]
+        public void GivenASurrogatePairAtTheEnd_WhenReversing_ThenThePairIsPlacedAtTheStart()
+        {
+            string text = "abc🦮";
+
+            Assert.That(text.Reverse(), Is.EqualTo("🦮cba"));
+        }
+
+        [Test]
+        public void GivenAnEmptyString_WhenReversing_ThenTheEmptyStringIsReturned()
+            => Assert.That(string.Empty.Reverse(), Is.Empty);
+
+        [Test]
+        public void GivenAString_WhenReversingWithTheStringExtension_ThenTheCharactersAreReversed()
+            => Assert.That("Minecraft".Reverse(), Is.EqualTo("tfarceniM"));
+
+        [Test]
+        public void GivenAStringAndACountOfOne_WhenRepeating_ThenTheSameContentIsReturned()
+        {
+            string source = "Minecraft";
+
+            Assert.That(source.Repeat(1), Is.EqualTo(source));
+        }
+
+        [Test]
+        public void GivenAString_WhenRepeating_CollapsesNothingAndStaysExact()
+            => Assert.That("ab".Repeat(3), Is.EqualTo("ababab"));
+
+        [Test]
+        public void GivenANullSource_WhenRepeatingWithAPositiveCount_ThenTheEmptyStringIsReturned()
+        {
+            string? source = null;
+
+            Assert.That(source.Repeat(8), Is.Empty);
+        }
+
+        [Test]
+        [TestCase(-1)]
+        [TestCase(0)]
+        [TestCase(int.MinValue)]
+        public void GivenANonPositiveCount_WhenRepeating_ThenTheEmptyStringIsReturned(int count)
+            => Assert.That("Minecraft".Repeat(count), Is.Empty);
+
+        [Test]
+        public void GivenAStringWithASurrogatePair_WhenRepeatingOnce_ThenThePairIsPreserved()
+        {
+            string source = "🦮";
+
+            string result = source.Repeat(1);
+
+            Assert.That(result, Is.EqualTo(source));
+            AssertNoUnpairedSurrogates(result);
+        }
+
+        [Test]
+        public void GivenASourceAndACountWhoseProductIsOneAboveTheMaximum_WhenRepeating_ThenAnArgumentOutOfRangeExceptionIsThrown()
+        {
+            string source = new('a', 2);
+            long count = (Array.MaxLength / 2L) + 1;
+
+            if (count > int.MaxValue)
+            {
+                Assert.Ignore("The maximum array length does not allow this boundary to be expressed.");
+            }
+
+            Assert.That(
+                () => source.Repeat((int)count),
+                Throws.TypeOf<ArgumentOutOfRangeException>());
+        }
+
+        [Test]
+        public void GivenAMatchingValueInTheMiddle_WhenReplacingTheFirstValue_ThenOnlyTheMiddleOccurrenceChanges()
+        {
+            string source = "aaaaaaaaa";
+
+            Assert.That(source.ReplaceFirst("a", "b"), Is.EqualTo("baaaaaaaa"));
+        }
+
+        [Test]
+        public void GivenOldValueLongerThanTheSource_WhenReplacingTheFirstValue_ThenTheSourceIsReturned()
+        {
+            string source = "abc";
+
+            Assert.That(source.ReplaceFirst("abcdef", "x"), Is.EqualTo("abc"));
+        }
+
+        [Test]
+        public void GivenOverlappingOccurrences_WhenReplacingTheFirstValue_ThenOnlyTheFirstOccurrenceChanges()
+        {
+            string source = "aaa";
+
+            Assert.That(source.ReplaceFirst("aa", "b"), Is.EqualTo("ba"));
+        }
+
+        [Test]
+        public void GivenAReplacementContainingTheOldValue_WhenReplacingTheFirstValue_ThenNoRecursionOccurs()
+        {
+            string source = "Minecraft is Minecraft";
+
+            Assert.That(source.ReplaceFirst("Minecraft", "Minecraft II"), Is.EqualTo("Minecraft II is Minecraft"));
+        }
+
+        [Test]
+        public void GivenAnEmptyNewValueAndMatchingOldValue_WhenReplacingTheFirstValue_ThenTheOccurrenceIsRemoved()
+            => Assert.That("aXbXc".ReplaceFirst("X", string.Empty), Is.EqualTo("abXc"));
+
+        [Test]
+        public void GivenAMappedCharacterInTheMiddleOfLowercaseText_WhenRemovingDiacritics_ThenTheLowercaseDigraphIsUsed()
+            => Assert.That("smörgås".RemoveDiacritics(), Is.EqualTo("smoergas"));
+
+        [Test]
+        public void GivenAMappedCharacterInTheMiddleOfUppercaseText_WhenRemovingDiacritics_ThenTheUppercaseDigraphIsUsed()
+            => Assert.That("SMÖRGÅS".RemoveDiacritics(), Is.EqualTo("SMOERGAS"));
+
+        [Test]
+        [TestCase("Ö", "Oe")]
+        [TestCase("ö", "oe")]
+        [TestCase("Č", "Ch")]
+        [TestCase("č", "ch")]
+        [TestCase("Š", "Sh")]
+        [TestCase("š", "sh")]
+        [TestCase("Ř", "Rzh")]
+        [TestCase("ř", "rzh")]
+        [TestCase("Ž", "Zh")]
+        [TestCase("ž", "zh")]
+        public void GivenAnIsolatedMappedCharacter_WhenRemovingDiacritics_ThenTheExpectedDigraphIsReturned(
+            string text, string expected)
+            => Assert.That(text.RemoveDiacritics(), Is.EqualTo(expected));
+
+        [Test]
+        public void GivenTwoAdjacentMappedCharacters_WhenRemovingDiacritics_ThenBothAreTransliterated()
+            => Assert.That("ČŠ".RemoveDiacritics(), Is.EqualTo("CHSH"));
+
+        [Test]
+        public void GivenMappedCharactersFollowedByALowercaseLetter_WhenRemovingDiacritics_ThenTheTitleCaseDigraphIsUsed()
+            => Assert.That("Österreich".RemoveDiacritics(), Is.EqualTo("Oesterreich"));
+
+        [Test]
+        public void GivenAMappedCharacterFollowedByAnUppercaseLetter_WhenRemovingDiacritics_ThenTheUppercaseDigraphIsUsed()
+            => Assert.That("ÖBSTERREICH".RemoveDiacritics(), Is.EqualTo("OEBSTERREICH"));
+
+        [Test]
+        public void GivenComposedAndDecomposedFormsOfTheSameText_WhenRemovingDiacritics_ThenTheResultsMatch()
+        {
+            string composed = "café";
+            string decomposed = "cafe\u0301";
+
+            Assert.That(composed.RemoveDiacritics(), Is.EqualTo(decomposed.RemoveDiacritics()));
+        }
+
+        [Test]
+        public void GivenAStringWithoutDiacritics_WhenRemovingDiacritics_ThenTheStringIsUnchanged()
+        {
+            string source = "Minecraft 42!";
+
+            Assert.That(source.RemoveDiacritics(), Is.EqualTo(source));
+        }
+
+        [Test]
+        public void GivenARomanianWord_WhenRemovingDiacritics_ThenTheDiacriticsAreStripped()
+            => Assert.That("București".RemoveDiacritics(), Is.EqualTo("Bucuresti"));
+
+        [Test]
+        public void GivenAStringWithASurrogatePair_WhenRemovingDiacritics_ThenThePairIsPreserved()
+        {
+            string result = "café 🦮".RemoveDiacritics();
+
+            Assert.That(result, Is.EqualTo("cafe 🦮"));
+            AssertNoUnpairedSurrogates(result);
+        }
+
+        [Test]
+        public void GivenAStringContainingOnlyPunctuation_WhenRemovingPunctuation_ThenTheEmptyStringIsReturned()
+            => Assert.That("!?,.;:".RemovePunctuation(), Is.Empty);
+
+        [Test]
+        public void GivenAStringWithPunctuationAtBothEnds_WhenRemovingPunctuation_ThenTheInnerTextIsKept()
+            => Assert.That("(Minecraft)".RemovePunctuation(), Is.EqualTo("Minecraft"));
+
+        [Test]
+        public void GivenAStringWithoutPunctuation_WhenRemovingPunctuation_ThenTheStringIsUnchanged()
+        {
+            string source = "Minecraft 42";
+
+            Assert.That(source.RemovePunctuation(), Is.EqualTo(source));
+        }
+
+        [Test]
+        public void GivenAStringWithSymbolsAndPunctuation_WhenRemovingPunctuation_ThenOnlyPunctuationIsRemoved()
+            => Assert.That("a+b-c=1".RemovePunctuation(), Is.EqualTo("a+bc=1"));
+
+        [Test]
+        public void GivenASurrogateEmoji_WhenRemovingPunctuation_ThenTheEmojiIsPreserved()
+        {
+            string result = "🦮!".RemovePunctuation();
+
+            Assert.That(result, Is.EqualTo("🦮"));
+            AssertNoUnpairedSurrogates(result);
+        }
+
+        [Test]
+        [TestCase("already a sentence", "already a sentence")]
+        [TestCase("helloWorld", "hello World")]
+        [TestCase("hello_world", "hello world")]
+        [TestCase("hello\tworld", "hello world")]
+        [TestCase("hello   world", "hello world")]
+        [TestCase("  hello  world  ", "hello world")]
+        [TestCase("a", "a")]
+        public void GivenAString_WhenConvertingToASentence_ThenTheExpectedSentenceIsReturned(string text, string expected)
+            => Assert.That(text.ToSentence(), Is.EqualTo(expected));
+
+        [Test]
+        public void GivenAStringWithAnInteriorCapital_WhenConvertingToASentence_ThenTheCapitalIsPreserved()
+            => Assert.That("already Sentence".ToSentence(), Is.EqualTo("already Sentence"));
+
+        [Test]
+        public void GivenAStringWithTwoInteriorCapitals_WhenConvertingToASentence_ThenBothSpacingsAreInserted()
+            => Assert.That("aBC".ToSentence(), Is.EqualTo("a B C"));
+
+        [Test]
+        public void GivenAStringWithLeadingSeparators_WhenConvertingToASentence_ThenTheResultStartsWithoutASpace()
+            => Assert.That("_hello".ToSentence(), Is.EqualTo("hello"));
+
+        [Test]
+        public void GivenAStringWithTrailingSeparators_WhenConvertingToASentence_ThenTheResultEndsWithoutASpace()
+            => Assert.That("hello__".ToSentence(), Is.EqualTo("hello"));
+
+        [Test]
+        public void GivenAStringWithAdjacentSeparators_WhenConvertingToASentence_ThenOnlyOneSpaceIsEmitted()
+            => Assert.That("hello__world".ToSentence(), Is.EqualTo("hello world"));
+
+        [Test]
+        public void GivenAStringOfASingleSeparator_WhenConvertingToASentence_ThenTheEmptyStringIsReturned()
+            => Assert.That("_".ToSentence(), Is.Empty);
+
+        [Test]
+        public void GivenAStringWithANumberBeforeACapital_WhenConvertingToASentence_ThenTheCapitalIsSpaced()
+            => Assert.That("value1Value2".ToSentence(), Is.EqualTo("value1 Value2"));
+
+        [Test]
+        public void GivenAStringOfOnlyCapitals_WhenConvertingToASentence_ThenSpacesAreInsertedBetweenThem()
+            => Assert.That("ABC".ToSentence(), Is.EqualTo("A B C"));
+
+        [Test]
+        [TestCase("Minecraft", 4, "Mine")]
+        [TestCase("Minecraft", 9, "Minecraft")]
+        [TestCase("Minecraft", 20, "Minecraft")]
+        [TestCase("Minecraft", 1, "M")]
+        [TestCase("Minecraft", 0, "")]
+        public void GivenAStringAndAMaximumLength_WhenTruncating_ThenTheExpectedSubstringIsReturned(
+            string text, int maxLength, string expected)
+            => Assert.That(text.Truncate(maxLength), Is.EqualTo(expected));
+
+        [Test]
+        public void GivenAStringWithASurrogatePairBeforeTheLimit_WhenTruncating_ThenThePairIsPreserved()
+        {
+            string text = "a🦮b";
+
+            string result = text.Truncate(3);
+
+            Assert.That(result, Is.EqualTo("a🦮"));
+            AssertNoUnpairedSurrogates(result);
+        }
+
+        [Test]
+        public void GivenAStringWithASurrogatePairStraddlingTheLimit_WhenTruncating_ThenTheWholePairIsDropped()
+        {
+            string text = "ab🦮";
+
+            string result = text.Truncate(3);
+
+            Assert.That(result, Is.EqualTo("ab"));
+            AssertNoUnpairedSurrogates(result);
+        }
+
+        [Test]
+        public void GivenAStringEndingInASurrogatePair_WhenTruncatingToItsFullLength_ThenTheStringIsUnchanged()
+        {
+            string text = "ab🦮";
+
+            Assert.That(text.Truncate(text.Length), Is.EqualTo(text));
+        }
+
+        [Test]
+        public void GivenAStringWithCombiningMarks_WhenTruncating_ThenTheResultIsAPrefixOfTheInput()
+            => Assert.That("e\u0301f".Truncate(2), Is.EqualTo("e\u0301"));
+
+        [Test]
+        public void GivenAnEmptyString_WhenTruncatingToANegativeLength_ThenTheEmptyStringIsReturned()
+            => Assert.That(string.Empty.Truncate(-4), Is.Empty);
+
+        [Test]
+        public void GivenANullReference_WhenTruncating_ThenAnArgumentNullExceptionNamesTheValueParameter()
+        {
+            string? text = null;
+
+            ArgumentNullException? exception = Assert.Throws<ArgumentNullException>(() => text!.Truncate(4));
+
+            Assert.That(exception!.ParamName, Is.EqualTo("value"));
+        }
+
+        private static void AssertNoUnpairedSurrogates(string value)
+        {
+            for (int i = 0; i < value.Length; i++)
+            {
+                if (char.IsHighSurrogate(value[i]))
+                {
+                    Assert.That(i + 1, Is.LessThan(value.Length), $"Unpaired high surrogate at index {i}.");
+                    Assert.That(char.IsLowSurrogate(value[i + 1]), $"High surrogate at index {i} is not followed by a low surrogate.");
+                    i++;
+                }
+                else
+                {
+                    Assert.That(!char.IsLowSurrogate(value[i]), $"Unpaired low surrogate at index {i}.");
+                }
+            }
+        }
     }
 }

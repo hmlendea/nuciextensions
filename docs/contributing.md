@@ -46,7 +46,7 @@ dotnet test NuciExtensions.sln --nologo
 dotnet test NuciExtensions.sln --nologo --collect:"XPlat Code Coverage" --results-directory /tmp/coverage
 ```
 
-**All 118 tests must pass with 100% coverage.**
+**All 1089 tests must pass with 100% coverage.**
 
 ## 📝 Code Standards
 
@@ -105,7 +105,7 @@ All public methods must have comprehensive XML documentation:
 
 ### Before Submitting
 
-1. **All tests pass** — `dotnet test` shows 118/118 passing
+1. **All tests pass** — `dotnet test` shows 1089/1089 passing
 2. **100% coverage** — Line and branch coverage both at 100%
 3. **No breaking changes** — Unless explicitly discussed and version bumped
 4. **Documentation updated** — README.md, API docs, and XML comments

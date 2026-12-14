@@ -125,5 +125,69 @@ namespace NuciExtensions.UnitTests
                 () => FileExtensions.ExistsInPathVariable(fileName!),
                 Throws.TypeOf<ArgumentNullException>());
         }
+
+        [Test]
+        public void GivenADirectoryAsTheFileName_WhenCheckingWhetherItExists_ThenFalseIsReturned()
+        {
+            string directoryName = Path.GetRandomFileName();
+            Directory.CreateDirectory(System.IO.Path.Combine(Path.GetTempPath(), directoryName));
+
+            try
+            {
+                Assert.That(FileExtensions.ExistsInPathVariable(directoryName), Is.False);
+            }
+            finally
+            {
+                Directory.Delete(System.IO.Path.Combine(Path.GetTempPath(), directoryName));
+            }
+        }
+
+        [Test]
+        public void GivenAMultiSegmentPathVariable_WhenCheckingForAFileInTheLastSegment_ThenTrueIsReturned()
+        {
+            string executableName = Path.GetRandomFileName();
+
+            using (TemporaryPathVariable variable = new(executableName))
+            {
+                Assert.That(FileExtensions.ExistsInPathVariable(executableName));
+            }
+        }
+
+        [Test]
+        public void GivenAnEmptyFileName_WhenCheckingWhetherItExists_ThenTrueIsReturnedWhenThePathVariableDirectoryExists()
+        {
+            string directory = Path.GetTempPath().TrimEnd(System.IO.Path.DirectorySeparatorChar);
+            string original = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+
+            Environment.SetEnvironmentVariable("PATH", directory);
+
+            try
+            {
+                Assert.That(Directory.Exists(directory), Is.True);
+                Assert.That(FileExtensions.ExistsInPathVariable(string.Empty), Is.False);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("PATH", original);
+            }
+        }
+
+        private sealed class TemporaryPathVariable : IDisposable
+        {
+            private readonly string originalValue;
+
+            internal TemporaryPathVariable(string executableName)
+            {
+                string directory = Directory.CreateTempSubdirectory().FullName;
+                File.WriteAllText(System.IO.Path.Combine(directory, executableName), string.Empty);
+
+                originalValue = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+                Environment.SetEnvironmentVariable(
+                    "PATH",
+                    string.Concat("/nonexistent-dir", System.IO.Path.PathSeparator, directory));
+            }
+
+            public void Dispose() => Environment.SetEnvironmentVariable("PATH", originalValue);
+        }
     }
 }

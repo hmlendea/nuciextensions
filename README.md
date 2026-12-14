@@ -173,7 +173,7 @@ Generate code coverage report:
 dotnet test NuciExtensions.sln --nologo --collect:"XPlat Code Coverage" --results-directory /tmp/coverage
 ```
 
-Current coverage: **100% line coverage** (293 lines) and **100% branch coverage** (108 branches) across 118 unit tests.
+Current coverage: **100% line coverage** (293 lines) and **100% branch coverage** (108 branches) across 1089 unit tests.
 
 ## ⚙️ GitHub Actions
 
@@ -195,7 +195,7 @@ All workflows run on `ubuntu-latest` with .NET 10.0.
 | Project | Type | Purpose |
 |---------|------|---------|
 | `NuciExtensions` | .NET Library | Public API with all extension classes |
-| `NuciExtensions.UnitTests` | .NET Test Project | Comprehensive unit tests (118 tests, 100% coverage) |
+| `NuciExtensions.UnitTests` | .NET Test Project | Comprehensive unit tests (1089 tests, 100% coverage) |
 | `NuciExtensions.IntegrationTests` | .NET Integration Test Project | End-to-end scenario tests (66 tests) combining multiple extensions |
 | `NuciExtensions.ArchitectureTests` | .NET Architecture Test Project | Architecture fitness rules and source-file convention tests |
 

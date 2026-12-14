@@ -604,6 +604,95 @@ namespace NuciExtensions.UnitTests
             string expectedResult)
             => Assert.That(text.ToSentenceCase(), Is.EqualTo(expectedResult));
 
+        [Test]
+        [TestCase("hello world", "Hello World")]
+        [TestCase("HELLO WORLD", "Hello World")]
+        [TestCase("hELLO wORLD", "Hello World")]
+        [TestCase("hello-world", "Hello-World")]
+        [TestCase("hello_world", "Hello_World")]
+        [TestCase("hello 123 world", "Hello 123 World")]
+        [TestCase("'quoted' text", "'Quoted' Text")]
+        [TestCase("café au lait", "Café Au Lait")]
+        [TestCase("a", "A")]
+        [TestCase("", "")]
+        [TestCase("!!!", "!!!")]
+        public void GivenAString_WhenConvertingToTitleCase_ThenTheExpectedTitleCaseIsReturned(
+            string text, string expected)
+            => Assert.That(text.ToTitleCase(), Is.EqualTo(expected));
+
+        [Test]
+        [TestCase("hello world", "Hello world")]
+        [TestCase("hello. world", "Hello. World")]
+        [TestCase("HELLO WORLD", "HELLO WORLD")]
+        [TestCase("it's a test", "It's a test")]
+        [TestCase("a..b", "A..B")]
+        [TestCase("_hello", "_Hello")]
+        [TestCase("", "")]
+        [TestCase("no terminal period", "No terminal period")]
+        public void GivenAString_WhenConvertingToSentenceCase_ThenTheExpectedSentenceCaseIsReturned(
+            string text, string expected)
+            => Assert.That(text.ToSentenceCase(), Is.EqualTo(expected));
+
+        [Test]
+        [TestCase("helloWorld", "helloWorld")]
+        [TestCase("hello world", "hello_world")]
+        [TestCase("hello  world", "hello_world")]
+        [TestCase("hello\tworld", "hello_world")]
+        [TestCase("hello\nworld", "hello_world")]
+        [TestCase("hello-world", "helloworld")]
+        [TestCase("hello_world", "helloworld")]
+        [TestCase("hello.world", "helloworld")]
+        [TestCase("hello@world!", "helloworld")]
+        [TestCase("  hello  ", "_hello_")]
+        [TestCase("!!!", "")]
+        [TestCase("", "")]
+        [TestCase("café au lait", "café_au_lait")]
+        public void GivenAString_WhenConvertingToSnakeCase_ThenTheExpectedSnakeCaseIsReturned(
+            string text, string expected)
+            => Assert.That(text.ToSnakeCase(), Is.EqualTo(expected));
+
+        [Test]
+        [TestCase("helloWorld", "HELLOWORLD")]
+        [TestCase("hello world", "HELLO_WORLD")]
+        [TestCase("hello-world", "HELLOWORLD")]
+        [TestCase("café au lait", "CAFÉ_AU_LAIT")]
+        [TestCase("", "")]
+        public void GivenAString_WhenConvertingToUpperSnakeCase_ThenTheExpectedUpperSnakeCaseIsReturned(
+            string text, string expected)
+            => Assert.That(text.ToUpperSnakeCase(), Is.EqualTo(expected));
+
+        [Test]
+        [TestCase("HelloWorld", "helloworld")]
+        [TestCase("Hello World", "hello_world")]
+        [TestCase("Hello-World", "helloworld")]
+        [TestCase("CAFÉ", "café")]
+        [TestCase("", "")]
+        public void GivenAString_WhenConvertingToLowerSnakeCase_ThenTheExpectedLowerSnakeCaseIsReturned(
+            string text, string expected)
+            => Assert.That(text.ToLowerSnakeCase(), Is.EqualTo(expected));
+
+        [Test]
+        public void GivenATurkishCulture_WhenConvertingToTitleCase_ThenTheDottedCapitalIisUsed()
+        {
+            using (new CultureScope("tr-TR"))
+            {
+                Assert.That("iki".ToTitleCase(), Is.EqualTo("Iki"));
+            }
+        }
+
+        [Test]
+        public void GivenATurkishCulture_WhenConvertingToSnakeCase_ThenTheLettersAreCopiedUnchanged()
+        {
+            using (new CultureScope("tr-TR"))
+            {
+                Assert.That("iki".ToSnakeCase(), Is.EqualTo("iki"));
+            }
+        }
+
+        [Test]
+        public void GivenASingleSeparator_WhenConvertingToSnakeCase_ThenAnEmptyStringIsReturned()
+            => Assert.That("-".ToSnakeCase(), Is.Empty);
+
         private static void AssertNoUnpairedSurrogates(string value)
         {
             for (int i = 0; i < value.Length; i++)

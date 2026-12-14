@@ -223,5 +223,119 @@ namespace NuciExtensions.UnitTests
             Assert.That(failures, Is.Empty, string.Join(Environment.NewLine, failures.Select(failure => failure.ToString())));
             Assert.That(source, Is.EqualTo(expected));
         }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        [TestCase(8)]
+        public void GivenAListOfDistinctElements_WhenShuffling_ThenTheResultIsAPermutationOfTheSameLength(int size)
+        {
+            List<int> source = [.. Enumerable.Range(0, size)];
+
+            IList<int> shuffled = source.Shuffle();
+
+            Assert.That(shuffled, Is.EquivalentTo(source));
+            Assert.That(shuffled, Has.Count.EqualTo(size));
+        }
+
+        [Test]
+        public void GivenAListWithDuplicates_WhenShuffling_ThenTheMultisetIsPreserved()
+        {
+            List<int> source = [4, 4, 4, 8, 8, 16];
+
+            IList<int> shuffled = source.Shuffle();
+
+            Assert.That(shuffled.Count(value => value == 4), Is.EqualTo(3));
+            Assert.That(shuffled.Count(value => value == 8), Is.EqualTo(2));
+            Assert.That(shuffled.Count(value => value == 16), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GivenAPopulatedList_WhenShuffling_ThenTheListIsNotMutated()
+        {
+            List<int> source = [4, 8, 16, 32, 42, 48, 64, 96];
+            int[] expected = [.. source];
+
+            source.Shuffle();
+
+            Assert.That(source, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void GivenAListOfUnicodeStrings_WhenShuffling_ThenTheElementsArePreserved()
+        {
+            List<string> source = ["café", "naïve", "🦮", "Minecraft"];
+            string[] expected = [.. source];
+
+            IList<string> shuffled = source.Shuffle();
+
+            Assert.That(shuffled, Is.EquivalentTo(expected));
+        }
+
+        [Test]
+        public void GivenASingleElementList_WhenShuffling_ThenANewInstanceContainingThatElementIsReturned()
+        {
+            IList<string> source = ["Minecraft"];
+
+            IList<string> shuffled = source.Shuffle();
+
+            Assert.That(shuffled, Is.EqualTo(source));
+            Assert.That(shuffled, Is.Not.SameAs(source));
+        }
+
+        [Test]
+        public void GivenAPopulatedList_WhenPoppingRepeatedly_ThenTheElementsAreReturnedInReverseOrder()
+        {
+            List<string> list = ["Minecraft", "Terraria", "Hades"];
+
+            Assert.That(list.Pop(), Is.EqualTo("Hades"));
+            Assert.That(list.Pop(), Is.EqualTo("Terraria"));
+            Assert.That(list.Pop(), Is.EqualTo("Minecraft"));
+            Assert.That(list, Is.Empty);
+            Assert.That(() => list.Pop(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        [Test]
+        public void GivenAPopulatedList_WhenPopping_ThenTheCountDecreasesByOne()
+        {
+            List<int> list = [4, 8, 16, 42];
+            int initialCount = list.Count;
+
+            list.Pop();
+
+            Assert.That(list, Has.Count.EqualTo(initialCount - 1));
+        }
+
+        [Test]
+        public void GivenAListContainingNulls_WhenPopping_ThenTheNullIsReturned()
+        {
+            List<string?> list = ["Minecraft", null];
+
+            Assert.That(list.Pop(), Is.Null);
+            Assert.That(list, Is.EqualTo(new[] { "Minecraft" }));
+        }
+
+        [Test]
+        public void GivenAnArrayBackedList_WhenPopping_ThenANotSupportedExceptionIsThrown()
+        {
+            int[] array = [4, 8, 16];
+
+            Assert.That(() => array.Pop(), Throws.TypeOf<NotSupportedException>());
+        }
+
+        [Test]
+        public void GivenAnEmptyList_WhenPopping_ThenTheExceptionNamesNoElements()
+        {
+            IList<int> collection = [];
+
+            InvalidOperationException? exception = Assert.Throws<InvalidOperationException>(
+                () => collection.Pop());
+
+            Assert.That(exception!.Message, Does.Contain("no elements"));
+        }
     }
 }
