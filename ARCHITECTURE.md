@@ -133,7 +133,7 @@ The principal architecture boundaries are:
 - Enumerable methods must not consume the sequence more than once; use `Any()` for efficient checks
 - Random number generation uses `Random.Shared`, which is thread-safe and allocated once per process
 - Pop and Shuffle modify the list in place; callers must manage the original reference
-- Dictionary add-or-update atomically checks and updates to prevent race conditions in single-threaded contexts
+- Dictionary add-or-update assigns the value for the key in a single operation, adding the pair when the key is absent and overwriting it otherwise
 
 ### Type Extensions
 
@@ -225,21 +225,16 @@ sequenceDiagram
 
 This flow ensures fail-fast behaviour on invalid input and uses the thread-safe `Random.Shared` instance, so concurrent callers need not supply their own source.
 
-### Dictionary Add-or-Update (Atomic in Single-Threaded Context)
+### Dictionary Add-or-Update
 
 ```mermaid
 sequenceDiagram
     Caller->>DictionaryExtensions: AddOrUpdate(key, value)
-    DictionaryExtensions->>Dictionary: ContainsKey(key)
-    alt Key exists
-        DictionaryExtensions->>Dictionary: [key] = value
-    else Key does not exist
-        DictionaryExtensions->>Dictionary: Add(key, value)
-    end
+    DictionaryExtensions->>Dictionary: [key] = value
     DictionaryExtensions->>Caller: Return (void)
 ```
 
-This flow conditionally branches to avoid redundant allocation or overwrites.
+This flow performs a single indexed assignment, so the pair is added when the key is absent and overwritten when it is present.
 
 ## 🧹 Cross-Cutting Concerns
 

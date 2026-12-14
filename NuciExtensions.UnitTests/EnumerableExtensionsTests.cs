@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 using NUnit.Framework;
@@ -29,10 +30,10 @@ namespace NuciExtensions.UnitTests
         [TestCase(new[] { "x", "y" }, 123)]
         [TestCase(new[] { "single" }, 999)]
         [TestCase(new[] { "unicode café", "test" }, 456)]
-        public void GivenAPopulatedCollectionAndSeededRandom_WhenGettingARandomElement_ThenAnElementFromTheCollectionIsReturned_Parameterized(
+        public void GivenAPopulatedCollectionAndSeededRandom_WhenGettingARandomElement_ThenAnElementFromTheCollectionIsReturned_Parameterised(
             string[] collection, int seed)
         {
-            var random = new Random(seed);
+            Random random = new(seed);
             string randomElement = collection.GetRandomElement(random);
             Assert.That(collection, Does.Contain(randomElement));
         }
@@ -50,10 +51,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullCollection_WhenGettingARandomElement_ThenAnArgumentNullExceptionIsThrown()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
 
             Assert.That(
-                () => collection.GetRandomElement(),
+                () => collection!.GetRandomElement(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -70,11 +71,11 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullCollectionAndRandom_WhenGettingARandomElement_ThenAnArgumentNullExceptionIsThrown()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
             Random random = new(613);
 
             Assert.That(
-                () => collection.GetRandomElement(random),
+                () => collection!.GetRandomElement(random),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -93,10 +94,10 @@ namespace NuciExtensions.UnitTests
         public void GivenANullRandom_WhenGettingARandomElement_ThenAnArgumentNullExceptionIsThrown()
         {
             IEnumerable<string> collection = ["Dark Souls III"];
-            Random random = null;
+            Random? random = null;
 
             Assert.That(
-                () => collection.GetRandomElement(random),
+                () => collection.GetRandomElement(random!),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -361,7 +362,7 @@ namespace NuciExtensions.UnitTests
         [TestCase(new[] { "a", "b", "c" }, new string[] { })]
         [TestCase(new[] { "unicode café", "test", "unicode café" }, new[] { "unicode café" })]
         [TestCase(new string[] { }, new string[] { })]
-        public void GivenACollectionWithDuplicates_WhenGettingDuplicates_ThenEachDuplicateIsReturnedOnceInOrder_Parameterized(
+        public void GivenACollectionWithDuplicates_WhenGettingDuplicates_ThenEachDuplicateIsReturnedOnceInOrder_Parameterised(
             string[] collection, string[] expected)
         {
             Assert.That(collection.GetDuplicates(), Is.EqualTo(expected));
@@ -370,10 +371,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullCollection_WhenGettingDuplicates_ThenAnArgumentNullExceptionIsThrown()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
 
             Assert.That(
-                () => collection.GetDuplicates().ToArray(),
+                () => collection!.GetDuplicates().ToArray(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -383,17 +384,15 @@ namespace NuciExtensions.UnitTests
 
         [Test]
         public void GivenAPopulatedCollection_WhenCheckingWhetherItIsEmpty_ThenFalseIsReturned()
-            => Assert.That(
-                new[] { "Minecraft" }.IsEmpty(),
-                Is.False);
+            => Assert.That(!new[] { "Minecraft" }.IsEmpty());
 
         [Test]
         public void GivenANullCollection_WhenCheckingWhetherItIsEmpty_ThenAnArgumentNullExceptionIsThrown()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
 
             Assert.That(
-                () => collection.IsEmpty(),
+                () => collection!.IsEmpty(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -508,10 +507,10 @@ namespace NuciExtensions.UnitTests
 
             foreach (Type extensionClass in extensionClasses)
             {
-                foreach (System.Reflection.FieldInfo field in extensionClass.GetFields(
-                    System.Reflection.BindingFlags.Static |
-                    System.Reflection.BindingFlags.Public |
-                    System.Reflection.BindingFlags.NonPublic))
+                foreach (FieldInfo field in extensionClass.GetFields(
+                    BindingFlags.Static |
+                    BindingFlags.Public |
+                    BindingFlags.NonPublic))
                 {
                     if (field.FieldType == typeof(Random) ||
                         (field.FieldType.IsGenericType && field.FieldType.GetGenericTypeDefinition() == typeof(Lazy<>)))

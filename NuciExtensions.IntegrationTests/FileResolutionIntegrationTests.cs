@@ -15,13 +15,19 @@ namespace NuciExtensions.IntegrationTests
     [NonParallelizable]
     public sealed class FileResolutionIntegrationTests
     {
-        private string originalPathVariable;
-        private DirectoryInfo temporaryDirectory;
+        private string originalPathVariable = string.Empty;
+        private DirectoryInfo temporaryDirectory = null!;
 
         [SetUp]
         public void SetUp()
         {
-            originalPathVariable = Environment.GetEnvironmentVariable("PATH");
+            string? pathVariable = Environment.GetEnvironmentVariable("PATH");
+
+            if (pathVariable is not null)
+            {
+                originalPathVariable = pathVariable;
+            }
+
             temporaryDirectory = Directory.CreateTempSubdirectory();
             Environment.SetEnvironmentVariable("PATH", temporaryDirectory.FullName);
         }
@@ -111,7 +117,7 @@ namespace NuciExtensions.IntegrationTests
         [Test]
         public void GivenANullFileName_WhenCheckingWhetherItExists_ThenAnArgumentNullExceptionIsThrown()
         {
-            Action act = () => FileExtensions.ExistsInPathVariable(null);
+            Action act = () => FileExtensions.ExistsInPathVariable(null!);
 
             act.Should().Throw<ArgumentNullException>();
         }

@@ -168,7 +168,7 @@ namespace NuciExtensions
 
             if (string.IsNullOrEmpty(oldValue))
             {
-                throw new ArgumentException("String to replace cannot be null or empty.", nameof(oldValue));
+                throw new ArgumentException("The string to replace must not be empty.", nameof(oldValue));
             }
 
             if (string.IsNullOrEmpty(source))
@@ -343,23 +343,23 @@ namespace NuciExtensions
         }
 
         /// <summary>
-        /// Deserializes a JSON string into an object of the specified type.
+        /// Deserialises a JSON string into an object of the specified type.
         /// </summary>
-        /// <typeparam name="TObject">The type of the object to deserialize into.</typeparam>
-        /// <param name="json">The JSON string to deserialize.</param>
+        /// <typeparam name="TObject">The type of the object to deserialise into.</typeparam>
+        /// <param name="json">The JSON string to deserialise.</param>
         /// <returns>An object of type <typeparamref name="TObject"/> represented by the JSON string.</returns>
-        /// <throws>JsonException if the JSON string is not valid or does not match the type.</throws>
+        /// <exception cref="JsonException">Thrown if the JSON string is not valid or does not match the type.</exception>
         public static TObject? FromJson<TObject>(this string json)
             => JsonSerializer.Deserialize<TObject>(json);
 
         /// <summary>
-        /// Deserializes a JSON string into an object of the specified type.
+        /// Deserialises a JSON string into an object of the specified type.
         /// </summary>
-        /// <typeparam name="TObject">The type of the object to deserialize into.</typeparam>
-        /// <param name="json">The JSON string to deserialize.</param>
-        /// <param name="options">Options to control the JSON deserialization.</param>
+        /// <typeparam name="TObject">The type of the object to deserialise into.</typeparam>
+        /// <param name="json">The JSON string to deserialise.</param>
+        /// <param name="options">Options to control the JSON deserialisation.</param>
         /// <returns>An object of type <typeparamref name="TObject"/> represented by the JSON string.</returns>
-        /// <throws>JsonException if the JSON string is not valid or does not match the type.</throws>
+        /// <exception cref="JsonException">Thrown if the JSON string is not valid or does not match the type.</exception>
         public static TObject? FromJson<TObject>(this string json, JsonSerializerOptions options)
             => JsonSerializer.Deserialize<TObject>(json, options);
 
@@ -399,12 +399,10 @@ namespace NuciExtensions
             char character = source[index];
             char uppercaseCharacter = char.ToUpperInvariant(character);
 
-            if (!CustomMappings.ContainsKey(uppercaseCharacter))
+            if (!CustomMappings.TryGetValue(uppercaseCharacter, out string? mapping))
             {
                 return null;
             }
-
-            string mapping = CustomMappings[uppercaseCharacter];
 
             if (char.IsLower(character))
             {

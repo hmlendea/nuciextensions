@@ -28,10 +28,10 @@ namespace NuciExtensions.UnitTests
         [TestCase(new[] { 100 })]
         [TestCase(new[] { -1, -2, -3, -4 })]
         [TestCase(new[] { 1, 1, 2, 2, 3, 3 })]
-        public void GivenAPopulatedList_WhenShuffling_ThenTheSameElementsAreReturned_Parameterized(int[] collection)
+        public void GivenAPopulatedList_WhenShuffling_ThenTheSameElementsAreReturned_Parameterised(int[] collection)
         {
-            var list = new List<int>(collection);
-            var shuffled = list.Shuffle();
+            List<int> list = [.. collection];
+            IList<int> shuffled = list.Shuffle();
             Assert.That(shuffled, Is.EquivalentTo(list));
             Assert.That(shuffled, Is.Not.SameAs(list));
         }
@@ -52,20 +52,20 @@ namespace NuciExtensions.UnitTests
         [TestCase(new[] { 100 })]
         [TestCase(new[] { -1, -2, -3, -4 })]
         [TestCase(new[] { 1, 1, 2, 2, 3, 3 })]
-        public void GivenAPopulatedList_WhenShuffling_ThenTheCountIsPreserved_Parameterized(int[] collection)
+        public void GivenAPopulatedList_WhenShuffling_ThenTheCountIsPreserved_Parameterised(int[] collection)
         {
-            var list = new List<int>(collection);
-            var shuffled = list.Shuffle();
+            List<int> list = [.. collection];
+            IList<int> shuffled = list.Shuffle();
             Assert.That(shuffled, Has.Count.EqualTo(list.Count));
         }
 
         [Test]
         public void GivenANullList_WhenShuffling_ThenAnArgumentNullExceptionIsThrown()
         {
-            IList<int> collection = null;
+            IList<int>? collection = null;
 
             Assert.That(
-                () => collection.Shuffle(),
+                () => collection!.Shuffle(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -101,10 +101,10 @@ namespace NuciExtensions.UnitTests
         [TestCase(new[] { 10, 20 }, 20, new[] { 10 })]
         [TestCase(new[] { 100 }, 100, new int[] { })]
         [TestCase(new[] { -1, -2, -3 }, -3, new[] { -1, -2 })]
-        public void GivenAPopulatedList_WhenPopping_ThenTheLastElementIsRemoved_Parameterized(
+        public void GivenAPopulatedList_WhenPopping_ThenTheLastElementIsRemoved_Parameterised(
             int[] initial, int expectedPopped, int[] expectedRemaining)
         {
-            var list = new List<int>(initial);
+            List<int> list = [.. initial];
             int popped = list.Pop();
             Assert.That(popped, Is.EqualTo(expectedPopped));
             Assert.That(list, Is.EqualTo(expectedRemaining));
@@ -125,10 +125,10 @@ namespace NuciExtensions.UnitTests
         [TestCase(new[] { 10, 20 }, 20)]
         [TestCase(new[] { 100 }, 100)]
         [TestCase(new[] { -1, -2, -3 }, -3)]
-        public void GivenAPopulatedList_WhenPopping_ThenTheLastElementIsReturned_Parameterized(
+        public void GivenAPopulatedList_WhenPopping_ThenTheLastElementIsReturned_Parameterised(
             int[] initial, int expectedPopped)
         {
-            var list = new List<int>(initial);
+            List<int> list = [.. initial];
             int popped = list.Pop();
             Assert.That(popped, Is.EqualTo(expectedPopped));
         }
@@ -146,10 +146,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullList_WhenPopping_ThenAnArgumentNullExceptionIsThrown()
         {
-            IList<int> collection = null;
+            IList<int>? collection = null;
 
             Assert.That(
-                () => collection.Pop(),
+                () => collection!.Pop(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 

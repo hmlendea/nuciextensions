@@ -29,7 +29,7 @@ namespace NuciExtensions.IntegrationTests
         {
             string source = "Praise the Sun!";
 
-            string result = source.RemovePunctuation().InvertCase();
+            string result = source.RemovePunctuation().InvertCase()!;
 
             result.Should().Be("pRAISE THE sUN");
         }
@@ -85,9 +85,9 @@ namespace NuciExtensions.IntegrationTests
         [Test]
         public void GivenANullSource_WhenRemovingDiacritics_ThenAnArgumentNullExceptionIsThrown()
         {
-            string source = null;
+            string? source = null;
 
-            Action act = () => source.RemoveDiacritics();
+            Action act = () => source!.RemoveDiacritics();
 
             act.Should().Throw<ArgumentNullException>();
         }

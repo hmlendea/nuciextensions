@@ -48,9 +48,9 @@ namespace NuciExtensions.IntegrationTests
         [Test]
         public void GivenANullEnumerationValue_WhenResolvingItsDisplayName_ThenAnArgumentNullExceptionIsThrown()
         {
-            Enum nullValue = null;
+            Enum? nullValue = null;
 
-            Action act = () => nullValue.GetDisplayName();
+            Action act = () => nullValue!.GetDisplayName();
 
             act.Should().Throw<ArgumentNullException>();
         }

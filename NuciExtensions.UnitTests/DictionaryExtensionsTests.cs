@@ -30,7 +30,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("unicode café", "original", "updated")]
         [TestCase("123", "456", "789")]
         [TestCase("", "empty", "notempty")]
-        public void GivenAnExistingKey_WhenAddingOrUpdating_ThenTheValueIsUpdated_Parameterized(
+        public void GivenAnExistingKey_WhenAddingOrUpdating_ThenTheValueIsUpdated_Parameterised(
             string key, string initialValue, string updatedValue)
         {
             Dictionary<string, string> dictionary = new() { { key, initialValue } };
@@ -57,7 +57,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("123", "456")]
         [TestCase("", "empty")]
         [TestCase("key with spaces", "value")]
-        public void GivenAMissingKey_WhenAddingOrUpdating_ThenThePairIsAdded_Parameterized(
+        public void GivenAMissingKey_WhenAddingOrUpdating_ThenThePairIsAdded_Parameterised(
             string key, string value)
         {
             Dictionary<string, string> dictionary = [];
@@ -68,42 +68,42 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullDictionary_WhenAddingOrUpdating_ThenAnArgumentNullExceptionIsThrown()
         {
-            IDictionary<string, string> dictionary = null;
+            IDictionary<string, string>? dictionary = null;
 
             Assert.That(
-                () => dictionary.AddOrUpdate("Minecraft", "Dark Souls III"),
+                () => dictionary!.AddOrUpdate("Minecraft", "Dark Souls III"),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void GivenANullKey_WhenAddingOrUpdating_ThenAnArgumentNullExceptionIsThrown()
         {
-            IDictionary<string, string> dictionary = new Dictionary<string, string>();
-            string key = null;
+            Dictionary<string, string> dictionary = [];
+            string? key = null;
 
             Assert.That(
-                () => dictionary.AddOrUpdate(key, "Dark Souls III"),
+                () => dictionary.AddOrUpdate(key!, "Dark Souls III"),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void GivenANullDictionary_WhenGettingAValue_ThenAnArgumentNullExceptionIsThrown()
         {
-            IDictionary<string, string> dictionary = null;
+            IDictionary<string, string>? dictionary = null;
 
             Assert.That(
-                () => dictionary.TryGetValue("Minecraft"),
+                () => dictionary!.TryGetValue("Minecraft"),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void GivenANullKey_WhenGettingAValue_ThenAnArgumentNullExceptionIsThrown()
         {
-            IDictionary<string, string> dictionary = new Dictionary<string, string>();
-            string key = null;
+            Dictionary<string, string> dictionary = [];
+            string? key = null;
 
             Assert.That(
-                () => dictionary.TryGetValue(key),
+                () => dictionary.TryGetValue(key!),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -121,7 +121,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("unicode café")]
         [TestCase("123")]
         [TestCase("")]
-        public void GivenAMissingKey_WhenGettingAValue_ThenNullIsReturned_Parameterized(string key)
+        public void GivenAMissingKey_WhenGettingAValue_ThenNullIsReturned_Parameterised(string key)
         {
             IDictionary<string, string> dictionary = new Dictionary<string, string>();
             Assert.That(dictionary.TryGetValue(key), Is.Null);
@@ -130,7 +130,7 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenAnExistingKey_WhenGettingAValue_ThenTheAssociatedValueIsReturned()
         {
-            IDictionary<string, string> dictionary = new Dictionary<string, string>
+            Dictionary<string, string> dictionary = new()
             {
                 { "Minecraft", "Dark Souls III" },
             };
@@ -146,10 +146,10 @@ namespace NuciExtensions.UnitTests
         [TestCase("unicode café", "value")]
         [TestCase("123", "456")]
         [TestCase("", "empty")]
-        public void GivenAnExistingKey_WhenGettingAValue_ThenTheAssociatedValueIsReturned_Parameterized(
+        public void GivenAnExistingKey_WhenGettingAValue_ThenTheAssociatedValueIsReturned_Parameterised(
             string key, string value)
         {
-            IDictionary<string, string> dictionary = new Dictionary<string, string> { { key, value } };
+            Dictionary<string, string> dictionary = new() { { key, value } };
             Assert.That(dictionary.TryGetValue(key), Is.EqualTo(value));
         }
 
@@ -161,6 +161,5 @@ namespace NuciExtensions.UnitTests
         {
             Assert.That(dictionary.ContainsKey(key));
             Assert.That(dictionary[key], Is.EqualTo(value));
-        }
-    }
+        }    }
 }

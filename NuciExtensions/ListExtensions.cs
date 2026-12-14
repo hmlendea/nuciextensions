@@ -37,7 +37,7 @@ namespace NuciExtensions
             while (clone.Count > 0)
             {
                 int randomIndex = random.Next(clone.Count);
-                T obj = clone.ElementAt(randomIndex);
+                T obj = clone[randomIndex];
 
                 clone.RemoveAt(randomIndex);
                 result.Add(obj);
@@ -65,7 +65,7 @@ namespace NuciExtensions
 
             int index = source.Count - 1;
 
-            T element = source.ElementAt(index);
+            T element = source[index];
             source.RemoveAt(index);
 
             return element;

@@ -26,8 +26,8 @@ namespace NuciExtensions.ArchitectureTests
                          .EnumerateFiles(ProductionDirectory, "*.cs", SearchOption.TopDirectoryOnly)
                          .OrderBy(file => file, StringComparer.Ordinal))
             {
-                Microsoft.CodeAnalysis.SyntaxTree syntaxTree =
-                    Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(File.ReadAllText(file), path: file);
+                SyntaxTree syntaxTree =
+                    CSharpSyntaxTree.ParseText(File.ReadAllText(file), path: file);
 
                 NamespaceDeclarationSyntax? namespaceDeclaration =
                     syntaxTree.GetRoot()
