@@ -31,7 +31,7 @@ namespace NuciExtensions
         /// </summary>
         /// <typeparam name="TObject">The type of the object to convert.</typeparam>
         /// <param name="obj">The object to convert to JSON.</param>
-        /// <param name="options">Options to control the JSON serialization.</param>
+        /// <param name="options">Options to control the JSON serialisation.</param>
         /// <returns>A JSON string representation of the object.</returns>
         public static string ToJson<TObject>(this TObject? obj, JsonSerializerOptions options)
             => JsonSerializer.Serialize(obj, options);

@@ -52,7 +52,7 @@ namespace NuciExtensions
 
             if (!double.TryParse(unixTimestamp, NumberStyles.Float, CultureInfo.InvariantCulture, out double unixTime))
             {
-                throw new ArgumentException("The specified string is not a valid UNIX timestamp");
+                throw new ArgumentException("The specified string is not a valid UNIX timestamp.", nameof(unixTimestamp));
             }
 
             return FromUnixTime(unixTime);
@@ -68,7 +68,7 @@ namespace NuciExtensions
         {
             if (unixTime < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(unixTime), "UNIX timestamp cannot be negative");
+                throw new ArgumentOutOfRangeException(nameof(unixTime), "The UNIX timestamp cannot be negative.");
             }
 
             return Jan1st1970.AddSeconds(unixTime);

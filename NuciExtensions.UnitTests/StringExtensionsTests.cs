@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 
 using NUnit.Framework;
@@ -109,10 +111,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullString_WhenReversing_ThenAnArgumentNullExceptionIsThrown()
         {
-            string text = null;
+            string? text = null;
 
             Assert.That(
-                () => text.Reverse(),
+                () => text!.Reverse(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -150,12 +152,12 @@ namespace NuciExtensions.UnitTests
                 if (char.IsHighSurrogate(result[i]))
                 {
                     Assert.That(i + 1, Is.LessThan(result.Length));
-                    Assert.That(char.IsLowSurrogate(result[i + 1]), Is.True);
+                    Assert.That(char.IsLowSurrogate(result[i + 1]));
                     i++;
                 }
                 else
                 {
-                    Assert.That(char.IsLowSurrogate(result[i]), Is.False);
+                    Assert.That(!char.IsLowSurrogate(result[i]));
                 }
             }
         }
@@ -236,7 +238,7 @@ namespace NuciExtensions.UnitTests
         {
             string result = text.Reverse();
 
-            System.Collections.Generic.Dictionary<char, int> inputChars = new();
+            Dictionary<char, int> inputChars = new();
 
             foreach (char c in text)
             {
@@ -247,7 +249,7 @@ namespace NuciExtensions.UnitTests
 
             foreach (char c in result)
             {
-                Assert.That(inputChars.ContainsKey(c), Is.True);
+                Assert.That(inputChars.ContainsKey(c));
                 inputChars[c]--;
             }
 
@@ -266,7 +268,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("ab", 3, "ababab")]
         [TestCase("🎮", 2, "🎮🎮")]
         [TestCase("hello ", 3, "hello hello hello ")]
-        public void GivenAStringAndPositiveCount_WhenRepeating_ThenTheRepeatedStringIsReturned_Parameterized(
+        public void GivenAStringAndPositiveCount_WhenRepeating_ThenTheRepeatedStringIsReturned_Parameterised(
             string text,
             int count,
             string expected)
@@ -281,7 +283,7 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullStringAndPositiveCount_WhenRepeating_ThenAnEmptyStringIsReturned()
         {
-            string text = null;
+            string? text = null;
 
             Assert.That(text.Repeat(4), Is.Empty);
         }
@@ -452,7 +454,7 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullStringAndMaximumCount_WhenRepeating_ThenAnEmptyStringIsReturnedWithoutThrowing()
         {
-            string text = null;
+            string? text = null;
 
             Assert.That(text.Repeat(int.MaxValue), Is.Empty);
         }
@@ -479,9 +481,9 @@ namespace NuciExtensions.UnitTests
         {
             string result = text.Repeat(count);
 
-            Assert.That(result, Is.EqualTo(string.Concat(System.Linq.Enumerable.Repeat(unit, count))));
-            Assert.That(result.StartsWith(unit, StringComparison.Ordinal), Is.True);
-            Assert.That(result.EndsWith(unit, StringComparison.Ordinal), Is.True);
+            Assert.That(result, Is.EqualTo(string.Concat(Enumerable.Repeat(unit, count))));
+            Assert.That(result.StartsWith(unit, StringComparison.Ordinal));
+            Assert.That(result.EndsWith(unit, StringComparison.Ordinal));
         }
 
         [Test]
@@ -523,12 +525,12 @@ namespace NuciExtensions.UnitTests
                 if (char.IsHighSurrogate(result[i]))
                 {
                     Assert.That(i + 1, Is.LessThan(result.Length));
-                    Assert.That(char.IsLowSurrogate(result[i + 1]), Is.True);
+                    Assert.That(char.IsLowSurrogate(result[i + 1]));
                     i++;
                 }
                 else
                 {
-                    Assert.That(char.IsLowSurrogate(result[i]), Is.False);
+                    Assert.That(!char.IsLowSurrogate(result[i]));
                 }
             }
         }
@@ -536,12 +538,12 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullSource_WhenReplacingTheFirstValue_ThenAnArgumentNullExceptionIsThrown()
         {
-            string source = null;
+            string? source = null;
             string oldValue = "Minecraft";
             string newValue = "Terraria";
 
             Assert.That(
-                () => source.ReplaceFirst(oldValue, newValue),
+                () => source!.ReplaceFirst(oldValue, newValue),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -560,11 +562,11 @@ namespace NuciExtensions.UnitTests
         public void GivenANullOldValue_WhenReplacingTheFirstValue_ThenAnArgumentNullExceptionIsThrown()
         {
             string source = "Praise the Sun! Praise the Sun!";
-            string oldValue = null;
+            string? oldValue = null;
             string newValue = "Jolly cooperation!";
 
             Assert.That(
-                () => source.ReplaceFirst(oldValue, newValue),
+                () => source.ReplaceFirst(oldValue!, newValue),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -585,7 +587,7 @@ namespace NuciExtensions.UnitTests
         {
             string source = "Praise the Sun! Praise the Sun!";
             string oldValue = "Praise the Sun!";
-            string newValue = null;
+            string? newValue = null;
             string expected = " Praise the Sun!";
 
             Assert.That(source.ReplaceFirst(oldValue, newValue), Is.EqualTo(expected));
@@ -630,7 +632,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("aaaa", "aa", "b", "baa")]
         [TestCase("unicode café", "café", "coffee", "unicode coffee")]
         [TestCase("case sensitive", "Case", "different", "case sensitive")]
-        public void GivenMatchingValues_WhenReplacingTheFirstValue_ThenOnlyTheFirstValueIsReplaced_Parameterized(
+        public void GivenMatchingValues_WhenReplacingTheFirstValue_ThenOnlyTheFirstValueIsReplaced_Parameterised(
             string source,
             string oldValue,
             string newValue,
@@ -773,10 +775,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullString_WhenEliminatingDiacritics_ThenAnArgumentNullExceptionIsThrown()
         {
-            string input = null;
+            string? input = null;
 
             Assert.That(
-                () => input.RemoveDiacritics(),
+                () => input!.RemoveDiacritics(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -801,10 +803,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullString_WhenEliminatingPunctuation_ThenAnArgumentNullExceptionIsThrown()
         {
-            string input = null;
+            string? input = null;
 
             Assert.That(
-                () => input.RemovePunctuation(),
+                () => input!.RemovePunctuation(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -883,8 +885,8 @@ namespace NuciExtensions.UnitTests
             string result = input.ToSentence();
 
             Assert.That(result, Is.EqualTo(result.Trim()));
-            Assert.That(result.StartsWith(' '), Is.False);
-            Assert.That(result.EndsWith(' '), Is.False);
+            Assert.That(!result.StartsWith(' '));
+            Assert.That(!result.EndsWith(' '));
         }
 
         [Test]
@@ -906,10 +908,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullString_WhenConvertingToASentence_ThenAnArgumentNullExceptionIsThrown()
         {
-            string input = null;
+            string? input = null;
 
             Assert.That(
-                () => input.ToSentence(),
+                () => input!.ToSentence(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -922,7 +924,7 @@ namespace NuciExtensions.UnitTests
         public void GivenANullString_WhenTruncating_ThenAnArgumentNullExceptionIsThrown()
         {
             Assert.That(
-                () => ((string)null).Truncate(4),
+                () => ((string?)null)!.Truncate(4),
                 Throws.TypeOf<ArgumentNullException>()
                     .With.Property(nameof(ArgumentNullException.ParamName))
                     .EqualTo("value"));
@@ -974,7 +976,6 @@ namespace NuciExtensions.UnitTests
             Assert.That(result, Is.EqualTo(expectedString));
             Assert.That(
                 result.Length == 0 || !char.IsHighSurrogate(result[^1]),
-                Is.True,
                 "The truncated result must not end with an unpaired high surrogate.");
         }
 
@@ -999,12 +1000,10 @@ namespace NuciExtensions.UnitTests
 
             Assert.That(
                 result.Length == 0 || !char.IsHighSurrogate(result[^1]),
-                Is.True,
                 "The truncated result must not end with an unpaired high surrogate.");
 
             Assert.That(
                 result.Length <= maximumLength,
-                Is.True,
                 "The truncated result must not exceed the maximum length.");
         }
 
@@ -1066,9 +1065,9 @@ namespace NuciExtensions.UnitTests
         [TestCase("{\"stringProperty\":\"\",\"intProperty\":0}")]
         [TestCase("{\"stringProperty\":\"unicode café\",\"intProperty\":-1}")]
         [TestCase("{\"stringProperty\":\"🎮\",\"intProperty\":42}")]
-        public void GivenAJsonString_WhenDeserialising_ThenTheExpectedObjectIsReturned_Parameterized(string json)
+        public void GivenAJsonString_WhenDeserialising_ThenTheExpectedObjectIsReturned_Parameterised(string json)
         {
-            var result = json.FromJson<DummyTestObject>();
+            DummyTestObject? result = json.FromJson<DummyTestObject>();
             Assert.That(result, Is.Not.Null);
         }
 
@@ -1081,10 +1080,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullJsonString_WhenDeserialising_ThenAnArgumentNullExceptionIsThrown()
         {
-            string json = null;
+            string? json = null;
 
             Assert.That(
-                () => json.FromJson<DummyTestObject>(),
+                () => json!.FromJson<DummyTestObject>(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
@@ -1331,7 +1330,7 @@ namespace NuciExtensions.UnitTests
             string result = text.Truncate(1);
 
             Assert.That(result, Has.Length.EqualTo(1));
-            Assert.That(char.IsLowSurrogate(result[0]), Is.True);
+            Assert.That(char.IsLowSurrogate(result[0]));
         }
 
         [Test]

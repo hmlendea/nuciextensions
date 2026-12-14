@@ -8,13 +8,19 @@ namespace NuciExtensions.UnitTests
     [TestFixture]
     public sealed class FileExtensionsTests
     {
-        private string originalPathVariable;
-        private DirectoryInfo temporaryDirectory;
+        private string originalPathVariable = string.Empty;
+        private DirectoryInfo temporaryDirectory = null!;
 
         [SetUp]
         public void SetUp()
         {
-            originalPathVariable = Environment.GetEnvironmentVariable("PATH");
+            string? pathVariable = Environment.GetEnvironmentVariable("PATH");
+
+            if (pathVariable is not null)
+            {
+                originalPathVariable = pathVariable;
+            }
+
             temporaryDirectory = Directory.CreateTempSubdirectory();
             Environment.SetEnvironmentVariable("PATH", temporaryDirectory.FullName);
         }
@@ -51,7 +57,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("script.sh")]
         [TestCase("app")]
         [TestCase("file.txt")]
-        public void GivenAFileInThePathVariable_WhenCheckingWhetherItExists_ThenTrueIsReturned_Parameterized(string fileName)
+        public void GivenAFileInThePathVariable_WhenCheckingWhetherItExists_ThenTrueIsReturned_Parameterised(string fileName)
         {
             File.WriteAllText(
                 Path.Combine(temporaryDirectory.FullName, fileName),
@@ -76,7 +82,7 @@ namespace NuciExtensions.UnitTests
         [TestCase("script.sh")]
         [TestCase("app")]
         [TestCase("file.txt")]
-        public void GivenAnExistingFilePath_WhenCheckingWhetherItExists_ThenTrueIsReturned_Parameterized(string fileName)
+        public void GivenAnExistingFilePath_WhenCheckingWhetherItExists_ThenTrueIsReturned_Parameterised(string fileName)
         {
             string filePath = Path.Combine(temporaryDirectory.FullName, fileName);
             File.WriteAllText(filePath, string.Empty);
@@ -89,9 +95,7 @@ namespace NuciExtensions.UnitTests
         {
             string fileName = Path.GetRandomFileName();
 
-            Assert.That(
-                FileExtensions.ExistsInPathVariable(fileName),
-                Is.False);
+            Assert.That(!FileExtensions.ExistsInPathVariable(fileName));
         }
 
         [Test]
@@ -100,9 +104,7 @@ namespace NuciExtensions.UnitTests
             string fileName = Path.GetRandomFileName();
             Environment.SetEnvironmentVariable("PATH", string.Empty);
 
-            Assert.That(
-                FileExtensions.ExistsInPathVariable(fileName),
-                Is.False);
+            Assert.That(!FileExtensions.ExistsInPathVariable(fileName));
         }
 
         [Test]
@@ -111,18 +113,16 @@ namespace NuciExtensions.UnitTests
             string fileName = Path.GetRandomFileName();
             Environment.SetEnvironmentVariable("PATH", null);
 
-            Assert.That(
-                FileExtensions.ExistsInPathVariable(fileName),
-                Is.False);
+            Assert.That(!FileExtensions.ExistsInPathVariable(fileName));
         }
 
         [Test]
         public void GivenANullFileName_WhenCheckingWhetherItExists_ThenAnArgumentNullExceptionIsThrown()
         {
-            string fileName = null;
+            string? fileName = null;
 
             Assert.That(
-                () => FileExtensions.ExistsInPathVariable(fileName),
+                () => FileExtensions.ExistsInPathVariable(fileName!),
                 Throws.TypeOf<ArgumentNullException>());
         }
     }

@@ -22,14 +22,7 @@ namespace NuciExtensions
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(key);
 
-            if (source.ContainsKey(key))
-            {
-                source[key] = value;
-            }
-            else
-            {
-                source.Add(key, value);
-            }
+            source[key] = value;
         }
 
         /// <summary>

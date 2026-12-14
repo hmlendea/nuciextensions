@@ -98,12 +98,12 @@ NuciExtensions is a **curated library of extension methods** that enhance standa
 - **Pop:** Removes and returns last element (modifies in place)
 
 #### DictionaryExtensions
-- **AddOrUpdate:** Atomic check-then-add/update (single-threaded)
+- **AddOrUpdate:** Single indexed assignment (adds when absent, overwrites when present)
 - **TryGetValue:** Returns default(TValue) if key missing
 
 #### DateTimeExtensions
 - **Epoch constant:** `Jan1st1970` (UTC)
-- **GetElapsedUnixTime:** Instance method, converts to UTC, validates ≥ epoch
+- **GetElapsedUnixTime:** Static method, converts to UTC, validates ≥ epoch
 - **FromUnixTime:** Two overloads (string, double) → UTC DateTime
 
 #### EnumExtensions
@@ -356,12 +356,12 @@ NuciExtensions (Package)
 |-----------------|------------|------------|
 | String (single pass) | O(n) new string | O(n) |
 | String (loops) | StringBuilder + O(n) | O(n) |
-| GetRandomElement | O(1) + enumeration | O(n) for Count() + ElementAt |
+| GetRandomElement | O(1) + enumeration | O(n) single pass / O(1) indexed |
 | GetDuplicates | 2× HashSet<T> | O(n) |
 | Shuffle | 2× List<T> | O(n²) — RemoveAt is O(n) |
 | Pop | O(1) | O(1) |
 | AddOrUpdate | O(1) | O(1) |
-| JSON serialize | JsonSerializer internal | Depends on object graph |
+| JSON serialise | JsonSerializer internal | Depends on object graph |
 | Enum GetDisplayName | Reflection per call | O(1) reflection |
 | File PATH lookup | O(p) paths × O(1) File.Exists | O(p) |
 

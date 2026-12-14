@@ -19,7 +19,7 @@ namespace NuciExtensions.UnitTests
         [TestCase(DummyDisplayEnum.ValueWithDisplayName, "Praise the Sun!")]
         [TestCase(DummyDisplayEnum.ValueWithoutDisplayName, nameof(DummyDisplayEnum.ValueWithoutDisplayName))]
         [TestCase(DummyDisplayEnum.ValueWithEmptyDisplayName, nameof(DummyDisplayEnum.ValueWithEmptyDisplayName))]
-        public void GivenAnEnumerationValue_WhenGettingTheDisplayName_ThenTheExpectedNameIsReturned_Parameterized(
+        public void GivenAnEnumerationValue_WhenGettingTheDisplayName_ThenTheExpectedNameIsReturned_Parameterised(
             DummyDisplayEnum value, string expected)
             => Assert.That(value.GetDisplayName(), Is.EqualTo(expected));
 
@@ -38,10 +38,10 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullEnumerationValue_WhenGettingTheDisplayName_ThenAnArgumentNullExceptionIsThrown()
         {
-            Enum value = null;
+            Enum? value = null;
 
             Assert.That(
-                () => value.GetDisplayName(),
+                () => value!.GetDisplayName(),
                 Throws.TypeOf<ArgumentNullException>());
         }
 

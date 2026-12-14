@@ -192,32 +192,32 @@ namespace NuciExtensions.UnitTests
         [Test]
         public void GivenANullString_WhenConvertingToTitleCase_ThenAnArgumentNullExceptionIsThrown()
             => Assert.That(
-                () => ((string)null).ToTitleCase(),
-                Throws.TypeOf<System.ArgumentNullException>());
+                () => ((string?)null)!.ToTitleCase(),
+                Throws.TypeOf<ArgumentNullException>());
 
         [Test]
         public void GivenANullString_WhenConvertingToSentenceCase_ThenAnArgumentNullExceptionIsThrown()
             => Assert.That(
-                () => ((string)null).ToSentenceCase(),
-                Throws.TypeOf<System.ArgumentNullException>());
+                () => ((string?)null)!.ToSentenceCase(),
+                Throws.TypeOf<ArgumentNullException>());
 
         [Test]
         public void GivenANullString_WhenConvertingToSnakeCase_ThenAnArgumentNullExceptionIsThrown()
             => Assert.That(
-                () => ((string)null).ToSnakeCase(),
-                Throws.TypeOf<System.ArgumentNullException>());
+                () => ((string?)null)!.ToSnakeCase(),
+                Throws.TypeOf<ArgumentNullException>());
 
         [Test]
         public void GivenANullString_WhenConvertingToUpperSnakeCase_ThenAnArgumentNullExceptionIsThrown()
             => Assert.That(
-                () => ((string)null).ToUpperSnakeCase(),
-                Throws.TypeOf<System.ArgumentNullException>());
+                () => ((string?)null)!.ToUpperSnakeCase(),
+                Throws.TypeOf<ArgumentNullException>());
 
         [Test]
         public void GivenANullString_WhenConvertingToLowerSnakeCase_ThenAnArgumentNullExceptionIsThrown()
             => Assert.That(
-                () => ((string)null).ToLowerSnakeCase(),
-                Throws.TypeOf<System.ArgumentNullException>());
+                () => ((string?)null)!.ToLowerSnakeCase(),
+                Throws.TypeOf<ArgumentNullException>());
 
         [Test]
         [SetCulture("tr-TR")]
@@ -611,12 +611,12 @@ namespace NuciExtensions.UnitTests
                 if (char.IsHighSurrogate(value[i]))
                 {
                     Assert.That(i + 1, Is.LessThan(value.Length), $"Unpaired high surrogate at index {i}.");
-                    Assert.That(char.IsLowSurrogate(value[i + 1]), Is.True, $"High surrogate at index {i} is not followed by a low surrogate.");
+                    Assert.That(char.IsLowSurrogate(value[i + 1]), $"High surrogate at index {i} is not followed by a low surrogate.");
                     i++;
                 }
                 else
                 {
-                    Assert.That(char.IsLowSurrogate(value[i]), Is.False, $"Unpaired low surrogate at index {i}.");
+                    Assert.That(!char.IsLowSurrogate(value[i]), $"Unpaired low surrogate at index {i}.");
                 }
             }
         }

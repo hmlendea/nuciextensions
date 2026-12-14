@@ -100,25 +100,24 @@ namespace NuciExtensions.IntegrationTests
 
         private static string[] ComputeInvariantResults(string sample)
         {
-            using (new CultureScope(CultureInfo.InvariantCulture))
-            {
-                return
-                [
-                    sample.InvertCase(),
-                    sample.ToTitleCase(),
-                    sample.ToSentenceCase(),
-                    sample.ToSnakeCase(),
-                    sample.ToUpperSnakeCase(),
-                    sample.ToLowerSnakeCase(),
-                ];
-            }
+            using CultureScope scope = new(CultureInfo.InvariantCulture);
+
+            return
+            [
+                sample.InvertCase()!,
+                sample.ToTitleCase(),
+                sample.ToSentenceCase(),
+                sample.ToSnakeCase(),
+                sample.ToUpperSnakeCase(),
+                sample.ToLowerSnakeCase(),
+            ];
         }
 
         private static void AssertCasingFamilyMatches(string sample, IReadOnlyList<string> expected, string cultureName)
         {
             string[] actual =
             [
-                sample.InvertCase(),
+                sample.InvertCase()!,
                 sample.ToTitleCase(),
                 sample.ToSentenceCase(),
                 sample.ToSnakeCase(),

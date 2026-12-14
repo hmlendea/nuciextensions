@@ -29,7 +29,7 @@ namespace NuciExtensions
 
             for (int i = 0; i < chars.Length; i++)
             {
-                if (i.Equals(0) || !char.IsLetterOrDigit(chars[i - 1]))
+                if (i == 0 || !char.IsLetterOrDigit(chars[i - 1]))
                 {
                     chars[i] = char.ToUpperInvariant(chars[i]);
                 }

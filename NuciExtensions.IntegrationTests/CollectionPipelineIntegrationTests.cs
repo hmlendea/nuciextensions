@@ -117,11 +117,11 @@ namespace NuciExtensions.IntegrationTests
         [Test]
         public void GivenANullCollection_WhenCheckingEmptiness_ThenIsNullOrEmptyReturnsTrueButIsEmptyThrows()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
 
             EnumerableExt.IsNullOrEmpty(collection).Should().BeTrue();
 
-            Action act = () => collection.IsEmpty();
+            Action act = () => collection!.IsEmpty();
 
             act.Should().Throw<ArgumentNullException>();
         }

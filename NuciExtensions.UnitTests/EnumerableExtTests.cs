@@ -17,7 +17,7 @@ namespace NuciExtensions.UnitTests
         }
 
         [TestCaseSource(nameof(IsEmptyTestCases))]
-        public void GivenACollection_WhenCheckingWhetherItIsEmpty_ThenReturnsExpectedResult_Parameterized(
+        public void GivenACollection_WhenCheckingWhetherItIsEmpty_ThenReturnsExpectedResult_Parameterised(
             IEnumerable<string> collection, bool expected)
         {
             Assert.That(EnumerableExt.IsEmpty(collection), Is.EqualTo(expected));
@@ -36,25 +36,23 @@ namespace NuciExtensions.UnitTests
         {
             IEnumerable<string> collection = ["Minecraft"];
 
-            Assert.That(
-                EnumerableExt.IsEmpty(collection),
-                Is.False);
+            Assert.That(!EnumerableExt.IsEmpty(collection));
         }
 
         [Test]
         public void GivenANullCollection_WhenCheckingWhetherItIsEmpty_ThenAnArgumentNullExceptionIsThrown()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
 
             Assert.That(
-                () => EnumerableExt.IsEmpty(collection),
+                () => EnumerableExt.IsEmpty(collection!),
                 Throws.TypeOf<ArgumentNullException>());
         }
 
         [Test]
         public void GivenANullCollection_WhenCheckingWhetherItIsNullOrEmpty_ThenTrueIsReturned()
         {
-            IEnumerable<string> collection = null;
+            IEnumerable<string>? collection = null;
 
             Assert.That(EnumerableExt.IsNullOrEmpty(collection));
         }
@@ -72,13 +70,11 @@ namespace NuciExtensions.UnitTests
         {
             IEnumerable<string> collection = ["Minecraft"];
 
-            Assert.That(
-                EnumerableExt.IsNullOrEmpty(collection),
-                Is.False);
+            Assert.That(!EnumerableExt.IsNullOrEmpty(collection));
         }
 
         [TestCaseSource(nameof(IsNullOrEmptyTestCases))]
-        public void GivenACollection_WhenCheckingWhetherItIsNullOrEmpty_ThenReturnsExpectedResult_Parameterized(
+        public void GivenACollection_WhenCheckingWhetherItIsNullOrEmpty_ThenReturnsExpectedResult_Parameterised(
             IEnumerable<string> collection, bool expected)
         {
             Assert.That(EnumerableExt.IsNullOrEmpty(collection), Is.EqualTo(expected));

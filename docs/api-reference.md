@@ -631,7 +631,7 @@ dict.AddOrUpdate("a", 2); // Updates to 2
 ### TryGetValue
 
 ```csharp
-public static TValue TryGetValue<TKey, TValue>(this IDictionary<TKey, TValue> source, TKey key)
+public static TValue? TryGetValue<TKey, TValue>(this IDictionary<TKey, TValue> source, TKey key)
 ```
 
 Gets value or returns default if key missing.
@@ -641,7 +641,7 @@ Gets value or returns default if key missing.
 | `source` | `IDictionary<TKey, TValue>` | Source dictionary |
 | `key` | `TKey` | Key to look up |
 
-**Returns:** `TValue` — Value or default(TValue)
+**Returns:** `TValue?` — Value or default(TValue)
 
 **Exceptions:** `ArgumentNullException` if `key` is null
 
